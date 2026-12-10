@@ -145,7 +145,7 @@ namespace GTA.GangAndTurfMod
             if (now >= nextDiscoveryCheck)
             {
                 nextDiscoveryCheck = now + 500;
-                if (EmpireCore.PlayerIsBoss) CheckProximityDiscovery();
+                if (EmpireCore.PlayerIsBoss && !PlaceAudit.Running) CheckProximityDiscovery(); // the place test teleports everywhere: it must not reveal anything
             }
 
             if (now >= nextGroundCheck)
