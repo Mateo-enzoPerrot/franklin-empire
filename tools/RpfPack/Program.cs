@@ -76,8 +76,15 @@ static class Program
                 {
                     n.SysFlags = BitConverter.ToUInt32(rpf, o + 8);
                     n.GfxFlags = BitConverter.ToUInt32(rpf, o + 12);
-                    if (size == 0xFFFFFF) size = (uint)(rpf[off + 2] | rpf[off + 5] << 8 | rpf[off + 14] << 16 | rpf[off + 7] << 24);
+                    // 16 MB and more: the real size is spread over bytes 7, 14, 5 and 2 of the stored header
+                    if (size == 0xFFFFFF) size = (uint)(rpf[off + 7] | rpf[off + 14] << 8 | rpf[off + 5] << 16 | rpf[off + 2] << 24);
                     n.Data = Slice(rpf, off, size);
+                    // give the file back its normal RSC7 header (the big-file trick overwrites parts of it)
+                    uint version = ((n.SysFlags >> 28) & 0xF) << 4 | ((n.GfxFlags >> 28) & 0xF);
+                    BitConverter.GetBytes(Rsc7).CopyTo(n.Data, 0);
+                    BitConverter.GetBytes(version).CopyTo(n.Data, 4);
+                    BitConverter.GetBytes(n.SysFlags).CopyTo(n.Data, 8);
+                    BitConverter.GetBytes(n.GfxFlags).CopyTo(n.Data, 12);
                 }
                 else
                 {
@@ -222,8 +229,16 @@ static class Program
             if (block > 0x7FFFFF) throw new Exception("archive trop grande");
             if (n.Resource)
             {
-                if (n.Data.Length >= 0xFFFFFF) throw new Exception(n.Name + " : ressource trop grande (16 Mo et plus) pour cet outil");
                 ulong size = (ulong)n.Data.Length;
+                if (size >= 0xFFFFFF)
+                {
+                    // big resource: the entry says 0xFFFFFF and the real size goes into header bytes 7, 14, 5, 2 (as the game's own packs do)
+                    n.Data = (byte[])n.Data.Clone();
+                    uint len = (uint)n.Data.Length;
+                    n.Data[7] = (byte)(len & 0xFF); n.Data[14] = (byte)((len >> 8) & 0xFF);
+                    n.Data[5] = (byte)((len >> 16) & 0xFF); n.Data[2] = (byte)((len >> 24) & 0xFF);
+                    size = 0xFFFFFF;
+                }
                 ulong lo = (ulong)nameOff[n] | (size << 16) | ((block | 0x800000UL) << 40);
                 bw.Write(lo); bw.Write(n.SysFlags); bw.Write(n.GfxFlags);
             }

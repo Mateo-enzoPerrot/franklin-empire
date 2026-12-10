@@ -17,7 +17,7 @@ namespace GTA.GangAndTurfMod
     {
         public const string FILE_NAME = "EmpireMap";
         /// <summary>version of this config file (hideouts, interiors, settings)</summary>
-        public const int CURRENT_MAP_VERSION = 22;
+        public const int CURRENT_MAP_VERSION = 23;
         /// <summary>version of the territory layout. Only a change here re-deploys the AI gangs of an existing save.</summary>
         public const int TERRITORY_VERSION = 2;
 
@@ -387,6 +387,14 @@ namespace GTA.GangAndTurfMod
             // fourth pack (positions read from the .ymap files)
             map.interiors.Add(Mlo("mlo_mafiabase", "Base secrète des docks", -81.8f, -2556.0f, 7.5f, "gta5-mods.com : [MLO] Secret Weed Plantation / Secret Mafia Base (MrTrue)"));
             // base-game interior (no pack): Simeon's Premium Deluxe Motorsport, the Armenian mob's front
+            // second wave of labs: the game finds the rooms inside each box (extents read from the .ymap files)
+            AddBoxed(map, "mlo_cokelab", "Labo de coke de Murrieta", 883.2f, -1140.0f, 26.2f, 870.1f, -1149.5f, 23.1f, 896.3f, -1130.4f, 29.3f, "gta5-mods.com : [MLO] Enhanced Coke Lab (dvd6789)");
+            AddBoxed(map, "mlo_bikergarage", "Garage biker de Paleto", 27.3f, 6464.5f, 34.1f, -4.6f, 6432.5f, 30.2f, 59.3f, 6496.4f, 37.9f, "gta5-mods.com : [MLO] Biker Mechanics Paleto");
+            AddBoxed(map, "mlo_cave", "Usine de la grotte", 3079.0f, 4015.1f, 63.2f, 3054.1f, 3984.8f, 58.0f, 3103.9f, 4045.5f, 68.3f, "gta5-mods.com : [MLO] Secret Drug Factory (MrTrue)");
+            AddBoxed(map, "mlo_drugfarm", "Ferme de la Route 68", -33.8f, 2881.1f, 56.3f, -43.8f, 2870.3f, 50.4f, -23.8f, 2891.9f, 62.1f, "gta5-mods.com : [MLO] Drug Farm (IAKKOISEMY)");
+            AddBoxed(map, "mlo_weedfarm", "Ferme de beuh de La Mesa", 988.3f, -1559.6f, 32.9f, 980.3f, -1572.8f, 29.8f, 996.3f, -1546.4f, 36.0f, "gta5-mods.com : [MLO] Weed Farm (ZQ)");
+            AddBoxed(map, "mlo_workshop", "Atelier de Sandy Shores", 2526.4f, 4119.3f, 39.9f, 2510.0f, 4100.0f, 35.0f, 2545.0f, 4140.0f, 48.0f, "gta5-mods.com : [MLO] Sandy Shores Workshop (DaMax_xY)");
+            AddBoxed(map, "mlo_rockford", "Réserve de Rockford", -489.9f, 294.4f, 84.1f, -497.0f, 287.0f, 81.0f, -483.0f, 301.0f, 89.0f, "gta5-mods.com : [MLO] Sneaky Storage Stash (Western_), version solo convertie");
             var basement = Mlo("mlo_basement", "Sous-sol de Chamberlain", -209.0f, -1617.0f, 33.6f, "gta5-mods.com : [MLO] Grove Street Gang Basement (Western_), version FiveM convertie");
             basement.searchMin = new Vector3(-216.5f, -1627.0f, 30.0f);
             basement.searchMax = new Vector3(-201.5f, -1607.0f, 37.0f);
@@ -507,6 +515,14 @@ namespace GTA.GangAndTurfMod
             MloLab(map, "lab_route68", "Grand Senora Desert", "The Lost MC", HideoutSize.medium, 173.70f, 2790.50f, 47.10f, "Avant-poste des Lost", "meth", 2, "mlo_outpost");
             MloLab(map, "lab_tongva", "Murrieta Heights", "none", HideoutSize.small, 1149.10f, -1657.95f, 37.20f, "Labo de beuh caché", "cannabis", 0, "mlo_weedlab");
             MloLab(map, "lab_secretmeth", "Grapeseed", "Rednecks", HideoutSize.small, 2710.7f, 5226.1f, 49.0f, "Labo de meth caché", "meth", 2, "mlo_secretmeth");
+            // second wave (2026-12-10): positions read from each pack's .ymap; owners provisional
+            MloLab(map, "lab_cokelab", "Murrieta Heights", "Vagos", HideoutSize.medium, 883.2f, -1140.0f, 26.2f, "Labo de coke de Murrieta", "cocaine", 2, "mlo_cokelab");
+            MloLab(map, "lab_bikergarage", "Paleto Bay", "The Lost MC", HideoutSize.medium, 27.3f, 6464.5f, 34.1f, "Garage biker de Paleto", "meth", 2, "mlo_bikergarage");
+            MloLab(map, "lab_cave", "San Chianski Mountain Range", "Marabunta Grande", HideoutSize.medium, 3079.0f, 4015.1f, 63.2f, "Usine de la grotte", "heroine", 3, "mlo_cave");
+            MloLab(map, "lab_drugfarm", "Grand Senora Desert", "Rednecks", HideoutSize.medium, -33.8f, 2881.1f, 56.3f, "Ferme de la Route 68", "cannabis", 2, "mlo_drugfarm");
+            MloLab(map, "lab_weedfarm", "La Mesa", "Ballas", HideoutSize.medium, 988.3f, -1559.6f, 32.9f, "Ferme de beuh de La Mesa", "cannabis", 2, "mlo_weedfarm");
+            MloLab(map, "lab_workshop", "Sandy Shores", "Kkangpae", HideoutSize.small, 2526.4f, 4119.3f, 39.9f, "Atelier de Sandy Shores", "ecstasy", 1, "mlo_workshop");
+            MloLab(map, "lab_rockford", "Rockford Hills", "Mafia arménienne", HideoutSize.small, -489.9f, 294.4f, 84.1f, "Réserve de Rockford", "cocaine", 2, "mlo_rockford");
 
             Lab(map, "lab_yellowjack", "Yellow Jack Inn", "The Lost MC", HideoutSize.small, 1996.4f, 3058.6f, 47.0f, "Cuisine derrière le Yellow Jack", "meth", 1, "");
             Lab(map, "lab_davisquartz", "Davis Quartz", "The Lost MC", HideoutSize.small, 2718.8f, 2807.2f, 36.3f, "Labo de la carrière", "meth", 2, "");
@@ -540,6 +556,16 @@ namespace GTA.GangAndTurfMod
             h.interiorSets = new List<string>(sets);
             h.isMain = false;
             map.hideouts.Add(h);
+        }
+
+        /// <summary>an add-on MLO whose rooms the game locates inside a box when Franklin comes near</summary>
+        private static void AddBoxed(EmpireMapConfig map, string id, string label, float x, float y, float z,
+            float minX, float minY, float minZ, float maxX, float maxY, float maxZ, string source)
+        {
+            InteriorDef i = Mlo(id, label, x, y, z, source);
+            i.searchMin = new Vector3(minX, minY, minZ);
+            i.searchMax = new Vector3(maxX, maxY, maxZ);
+            map.interiors.Add(i);
         }
 
         /// <summary>a lab inside an add-on MLO building: its entrance moves to the real door in game (any quartier)</summary>

@@ -796,7 +796,10 @@ namespace GTA.GangAndTurfMod
                 {
                     var users = Map.hideouts.FindAll(x => x.interiorId == i.id).ConvertAll(x => x.id);
                     sb.AppendLine(string.Format("{0,-20} {1,-12} {2}  planques : {3}", i.id,
-                        i.verified ? "OK" : (string.IsNullOrEmpty(i.lastCheck) ? "pas encore testé" : "ÉCHEC"),
+                        i.verified ? "OK" : (string.IsNullOrEmpty(i.lastCheck) ? "pas encore testé"
+                            : i.lastCheck.Contains("ÉCHEC") ? "ÉCHEC"
+                            : i.lastCheck.Contains("introuvable") ? "INTROUVABLE"
+                            : "repéré"),
                         i.lastCheck, string.Join(", ", users)));
                 }
 
