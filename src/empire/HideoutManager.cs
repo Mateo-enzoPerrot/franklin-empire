@@ -487,13 +487,24 @@ namespace GTA.GangAndTurfMod
                     Logger.Log("FranklinEmpire: hideout " + h.id + " ways in: " + ways.Count + " (" + ways.FindAll(w => w.doorModel != 0).Count + " door objects)", 2);
                     DoorsNear[h.id] = ways;
                     bool userPlaced = h.entrySource == "placeeParToi";
-                    if (ways.Count > 0 && !userPlaced && !ways.Exists(w => w.position.DistanceTo2D(h.position) < 1.5f))
+                    if (!userPlaced)
                     {
+                        // the ping must stay on the building: a door counts only if it belongs to it (close to the interior);
+                        // otherwise the entrance (and its ping) is the middle of the interior itself
                         ways.Sort((a, b) => a.distance.CompareTo(b.distance));
-                        Logger.Log("FranklinEmpire: hideout " + h.id + " entrance moved to the interior's door", 2);
-                        SetEntrance(h, ways[0].position, "porteAuto");
+                        DoorFinder.DoorFront door = ways.Find(w => w.position.DistanceTo2D(mloDef.position) <= 20f);
+                        if (door != null && door.position.DistanceTo2D(h.position) >= 1.5f)
+                        {
+                            Logger.Log("FranklinEmpire: hideout " + h.id + " entrance moved to the interior's door", 2);
+                            SetEntrance(h, door.position, "porteAuto");
+                        }
+                        else if (door == null && h.position.DistanceTo2D(mloDef.position) > 1f)
+                        {
+                            Logger.Log("FranklinEmpire: hideout " + h.id + " no door close to the interior, ping put on the building itself", 2);
+                            SetEntrance(h, mloDef.position, "batiment");
+                        }
                     }
-                    if (ways.Count > 0 || userPlaced) continue;
+                    continue;   // never a facade or a sidewalk away from the building
                 }
                 else
                 {
