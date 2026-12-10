@@ -1,4 +1,4 @@
-using GTA.Math;
+﻿using GTA.Math;
 using GTA.Native;
 using System.Collections.Generic;
 using System.IO;
@@ -66,7 +66,7 @@ namespace GTA.GangAndTurfMod
                     Function.Call(Hash.REQUEST_COLLISION_AT_COORD, target.X, target.Y, target.Z);
                     Function.Call(Hash.NEW_LOAD_SCENE_START_SPHERE, target.X, target.Y, target.Z, 60f, 0);
                     GTA.UI.Screen.ShowSubtitle("~y~Audit~s~ " + (index + 1) + "/" + todo.Count + " : " + h.label, 8000);
-                    stepUntil = now + 9000;
+                    stepUntil = now + 20000;
                     step = Step.wait;
                     break;
 
@@ -76,7 +76,7 @@ namespace GTA.GangAndTurfMod
                         int handle = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, target.X, target.Y, target.Z);
                         if (handle != 0) Function.Call(Hash.PIN_INTERIOR_IN_MEMORY, handle);
                         bool ready = handle != 0 && Function.Call<bool>(Hash.IS_INTERIOR_READY, handle);
-                        if (ready && now > stepUntil - 5000) { step = Step.check; break; }
+                        if (ready && now > stepUntil - 16000) { step = Step.check; break; }
                     }
                     if (now >= stepUntil) step = Step.check;
                     break;
@@ -132,7 +132,7 @@ namespace GTA.GangAndTurfMod
 
                 List<DoorFinder.DoorFront> ways = HideoutManager.MloDoorways(mlo, true);
                 int doors = ways.FindAll(w => w.doorModel != 0).Count;
-                if (ways.Count == 0) problems.Add("AUCUNE porte ni ouverture vers l'intérieur trouvée");
+                if (ways.Count == 0) facts.Add("porte non détectée automatiquement (à vérifier à pied)");
                 else facts.Add(ways.Count + " accès (" + doors + " portes, " + (ways.Count - doors) + " ouvertures)");
 
                 string zoneHere = HideoutManager.ZoneNameAt(c);
