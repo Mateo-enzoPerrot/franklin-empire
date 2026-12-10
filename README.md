@@ -32,7 +32,7 @@ Fork de [Gang and Turf Mod](https://github.com/lucasvinbr/GTA5GangMod) de lucasv
 
 ## Les intérieurs (planques et labos)
 
-**Le plus simple :** télécharge `FranklinEmpire_Interieurs.oiv` dans l'onglet **Releases**, puis dans OpenIV : Tools → Package Installer → choisis le fichier → Install → **« mods » folder**. Les 11 intérieurs sont déjà réglés (pas de murs invisibles).
+**Le plus simple :** télécharge `FranklinEmpire_Interieurs.oiv` dans l'onglet **Releases**, puis dans OpenIV : Tools → Package Installer → choisis le fichier → Install → **« mods » folder**. Les 10 intérieurs sont déjà réglés (pas de murs invisibles).
 
 Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur accord. Merci à eux ! Leurs pages d'origine (pour les soutenir, ou installer à la main la version **SP / Single Player** dans `mods`) :
 
@@ -45,7 +45,7 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 | Planque des Ballas (Vinewood) | Ballas | `jcstashhouse` | [JC's Stash House](https://www.gta5-mods.com/maps/mlo-jc-s-stash-house-fivem-sp) |
 | Concession de Simeon | Mafia arménienne | aucun (jeu de base) | — |
 | Bar des Lost (Paleto) | The Lost MC | `cclosp` | [Lost MC Bar Paleto](https://www.gta5-mods.com/maps/mlo-lost-mc-bar-paleto-bay-add-on-sp-fivem-altv) |
-| Caravane de l'Alamo | Rednecks | `brunx_casa_village` | [House Meth Lab](https://www.gta5-mods.com/maps/mlo-house-meth-lab) |
+| Yellow Jack Inn (Sandy Shores) | Rednecks | aucun (jeu de base) | — |
 | Planque de Mirror Park | Marabunta | `mirrorpark_hideout` | [Mirror Park Hideout](https://www.gta5-mods.com/maps/mlo-mirrorpark-hideout-add-on-sp-fivem) |
 | Avant-poste (Route 68) — labo | The Lost MC | `gang_hideout` | [Gang Outpost](https://www.gta5-mods.com/maps/gang-outpost-mlo-sp-fivem-alt-v) |
 | Labo de meth caché (Grapeseed) | Rednecks | `secret_meth` | [Secret Meth Lab](https://www.gta5-mods.com/maps/mlo-secret-meth-lab-addon-sp-fivem) |

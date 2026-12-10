@@ -17,7 +17,7 @@ namespace GTA.GangAndTurfMod
     {
         public const string FILE_NAME = "EmpireMap";
         /// <summary>version of this config file (hideouts, interiors, settings)</summary>
-        public const int CURRENT_MAP_VERSION = 20;
+        public const int CURRENT_MAP_VERSION = 21;
         /// <summary>version of the territory layout. Only a change here re-deploys the AI gangs of an existing save.</summary>
         public const int TERRITORY_VERSION = 2;
 
@@ -285,9 +285,11 @@ namespace GTA.GangAndTurfMod
             // removed 2026-12-10 (SLTH warehouse failed in game): arm_warehouse
             map.hideouts.Add(H("arm_simeon", "Pillbox Hill", "Mafia arménienne", HideoutSize.large, true, -44.0f, -1097.0f, 26.4f, "mlo", "Concession de Simeon"));
             map.hideouts.Add(H("lost_bar", "Paleto Bay", "The Lost MC", HideoutSize.large, true, -21.0f, 6477.0f, 31.0f, "mlo", "Bar des Lost"));
-            map.hideouts.Add(H("red_trailer", "Alamo Sea", "Rednecks", HideoutSize.medium, true, 1431.3f, 4373.5f, 44.0f, "mlo", "Caravane de l'Alamo"));
+            // removed 2026-12-10 (trailer pack failed in game)
+            map.hideouts.Add(H("red_yellowjack", "Sandy Shores", "Rednecks", HideoutSize.medium, true, 1986.0f, 3051.0f, 47.2f, "mlo", "Yellow Jack Inn"));
+            // map.hideouts.Add(H("red_trailer", "Alamo Sea", "Rednecks", HideoutSize.medium, true, 1431.3f, 4373.5f, 44.0f, "mlo", "Caravane de l'Alamo"));
             map.hideouts.Add(H("mar_mirror", "Mirror Park", "Marabunta Grande", HideoutSize.medium, true, 809.0f, -493.7f, 29.0f, "mlo", "Planque de Mirror Park"));
-            foreach (string id in new[] { "vag_hideout", "kor_tuner", "bal_stash", "arm_simeon", "lost_bar", "red_trailer", "mar_mirror" }) map.GetHideout(id).fixedOwner = true;
+            foreach (string id in new[] { "vag_hideout", "kor_tuner", "bal_stash", "arm_simeon", "lost_bar", "red_yellowjack", "mar_mirror" }) map.GetHideout(id).fixedOwner = true;
 
             AddDefaultInteriors(map);
             AddDefaultBuildings(map);
@@ -393,7 +395,12 @@ namespace GTA.GangAndTurfMod
             slth.searchMax = new Vector3(970.0f, -1446.0f, 44.0f);
             // map.interiors.Add(slth);  // failed in game
             map.interiors.Add(Mlo("mlo_mirror", "Planque de Mirror Park", 810.0f, -492.2f, 30.7f, "gta5-mods.com : [MLO] Mirror Park Hideout (smeggo)"));
-            map.interiors.Add(Mlo("mlo_trailer", "Caravane de l'Alamo", 1431.3f, 4373.5f, 45.3f, "gta5-mods.com : [MLO] Meth Lab Trailer (BrunXGDG)"));
+            // base-game interior (no pack): the Yellow Jack Inn, Sandy Shores
+            var yj = Mlo("mlo_yellowjack", "Yellow Jack Inn", 1986.0f, 3051.0f, 47.2f, "jeu de base : Yellow Jack Inn");
+            yj.searchMin = new Vector3(1972.0f, 3035.0f, 44.0f);
+            yj.searchMax = new Vector3(2002.0f, 3065.0f, 53.0f);
+            map.interiors.Add(yj);
+            // map.interiors.Add(Mlo("mlo_trailer", "Caravane de l'Alamo", 1431.3f, 4373.5f, 45.3f, "gta5-mods.com : [MLO] Meth Lab Trailer (BrunXGDG)"));
             map.interiors.Add(Mlo("mlo_secretmeth", "Labo de meth caché", 2710.7f, 5226.1f, 49.9f, "gta5-mods.com : [MLO] Secret Meth Lab (MrTrue)"));
             // the bar's exact interior is found in game inside its building's box
             var lostBar = Mlo("mlo_lostbar", "Bar des Lost", -21.0f, 6477.0f, 33.0f, "gta5-mods.com : [MLO] Lost MC Bar Paleto Bay (cc-customs)");
@@ -478,7 +485,8 @@ namespace GTA.GangAndTurfMod
             B(map, "arm_simeon", BuildingType.entrepot, "Concession de Simeon", 3, "mlo_simeon", Sets());
             // B(map, "arm_mafiabase", BuildingType.entrepot, "Base secrète des docks", 3, "mlo_mafiabase", Sets());
             B(map, "lost_bar", BuildingType.clubhouse, "Bar des Lost", 3, "mlo_lostbar", Sets());
-            B(map, "red_trailer", BuildingType.caravane, "Caravane de l'Alamo", 2, "mlo_trailer", Sets());
+            B(map, "red_yellowjack", BuildingType.maison, "Yellow Jack Inn", 2, "mlo_yellowjack", Sets());
+            // B(map, "red_trailer", BuildingType.caravane, "Caravane de l'Alamo", 2, "mlo_trailer", Sets());
             B(map, "mar_mirror", BuildingType.maison, "Planque de Mirror Park", 2, "mlo_mirror", Sets());
         }
 
