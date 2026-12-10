@@ -655,9 +655,22 @@ namespace GTA.GangAndTurfMod
                     Vector3 sum = Vector3.Zero;
                     foreach (Vector3 v in best) sum += v;
                     Vector3 mid = sum / best.Count;
-                    // the probed point of that interior closest to its centre (the centre itself may sit in a wall)
-                    found = best[0];
-                    foreach (Vector3 v in best) if (v.DistanceTo(mid) < found.DistanceTo(mid)) found = v;
+                    // the probed point of that interior closest to its centre (the centre itself may sit in a wall
+                    // or in an open courtyard): prefer points standing on a floor of the interior
+                    found = Vector3.Zero;
+                    foreach (Vector3 v in best)
+                    {
+                        RaycastResult floor = World.Raycast(v + new Vector3(0, 0, 0.5f), v - new Vector3(0, 0, 2.5f), IntersectFlags.Map);
+                        if (!floor.DidHit) continue;
+                        Vector3 onFloor = floor.HitPosition + new Vector3(0, 0, 1.0f);
+                        if (Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, onFloor.X, onFloor.Y, onFloor.Z) == 0) continue;
+                        if (found == Vector3.Zero || onFloor.DistanceTo(mid) < found.DistanceTo(mid)) found = onFloor;
+                    }
+                    if (found == Vector3.Zero)
+                    {
+                        found = best[0];
+                        foreach (Vector3 v in best) if (v.DistanceTo(mid) < found.DistanceTo(mid)) found = v;
+                    }
                 }
 
                 if (found == Vector3.Zero)

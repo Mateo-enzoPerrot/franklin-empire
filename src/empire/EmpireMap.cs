@@ -17,7 +17,7 @@ namespace GTA.GangAndTurfMod
     {
         public const string FILE_NAME = "EmpireMap";
         /// <summary>version of this config file (hideouts, interiors, settings)</summary>
-        public const int CURRENT_MAP_VERSION = 17;
+        public const int CURRENT_MAP_VERSION = 18;
         /// <summary>version of the territory layout. Only a change here re-deploys the AI gangs of an existing save.</summary>
         public const int TERRITORY_VERSION = 2;
 
@@ -380,7 +380,11 @@ namespace GTA.GangAndTurfMod
 
             // fourth pack (positions read from the .ymap files)
             map.interiors.Add(Mlo("mlo_mafiabase", "Base secrète des docks", -81.8f, -2556.0f, 7.5f, "gta5-mods.com : [MLO] Secret Weed Plantation / Secret Mafia Base (MrTrue)"));
-            map.interiors.Add(Mlo("mlo_port", "Entrepôt du port", -324.2f, -2782.0f, 6.2f, "gta5-mods.com : [MLO] Warehouse Port (aspidemon)"));
+            var port = Mlo("mlo_port", "Entrepôt du port", -324.2f, -2782.0f, 6.2f, "gta5-mods.com : [MLO] Warehouse Port (aspidemon)");
+            // the file only gives the building's corner: the game finds the rooms inside this box
+            port.searchMin = new Vector3(-334.5f, -2799.0f, 3.4f);
+            port.searchMax = new Vector3(-313.8f, -2765.0f, 9.0f);
+            map.interiors.Add(port);
             map.interiors.Add(Mlo("mlo_mirror", "Planque de Mirror Park", 810.0f, -492.2f, 30.7f, "gta5-mods.com : [MLO] Mirror Park Hideout (smeggo)"));
             map.interiors.Add(Mlo("mlo_trailer", "Caravane de l'Alamo", 1431.3f, 4373.5f, 45.3f, "gta5-mods.com : [MLO] Meth Lab Trailer (BrunXGDG)"));
             map.interiors.Add(Mlo("mlo_secretmeth", "Labo de meth caché", 2710.7f, 5226.1f, 49.9f, "gta5-mods.com : [MLO] Secret Meth Lab (MrTrue)"));
