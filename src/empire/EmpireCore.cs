@@ -65,6 +65,7 @@ namespace GTA.GangAndTurfMod
         private readonly List<DefenseAlert> alerts = new List<DefenseAlert>();
         private TextElement timerText, warHudText;
 
+        private EmpireModule[] alwaysModules, empireModules;
         private bool initialized = false;
         private int startTime = 0;
         private bool introShown = false;
@@ -117,6 +118,7 @@ namespace GTA.GangAndTurfMod
             HideoutManager.instance.RefreshBlips();
 
             BuildMenus();
+            BuildModules();
         }
 
         private void OnTick(object sender, EventArgs e)
@@ -124,12 +126,8 @@ namespace GTA.GangAndTurfMod
             if (!ModCore.doneStarting) return;
             if (!initialized) Init();
 
-            pool.Process();
-            TickKeyboard();
-
             int now = Game.GameTime;
-            TickPendingNotices(now);
-            TickPhoneRequests(now);
+            foreach (EmpireModule m in alwaysModules) m.Tick(now);
 
             if (!EmpireActive)
             {
@@ -142,35 +140,65 @@ namespace GTA.GangAndTurfMod
                 return;
             }
 
-            TickDefenseAlerts(now);
-            TickPendingIncome();
-            EmpireArmy.Tick(now);
-            EmpireWorld.Tick(now);
-            EmpireDrugs.Tick(now);
-            EmpireLabs.Tick(now);
-            EmpireMissions.Tick(now);
-            EmpireMoney.Tick(now);
-            EmpireCalm.Tick(now);
-            PlaceAudit.Tick(now);
-            if (now >= nextNativeLink) { nextNativeLink = now + 30000; EmpireNatives.Apply(); }
+            foreach (EmpireModule m in empireModules) m.Tick(now);
+        }
 
+        /// <summary>
+        /// everything the script runs each frame, in order. Each module is protected: an error in one of them
+        /// never stops the others (an error leaving OnTick would make ScriptHookVDotNet stop the whole Empire).
+        /// </summary>
+        private void BuildModules()
+        {
+            alwaysModules = new[]
+            {
+                new EmpireModule("Menus", n => pool.Process()),
+                new EmpireModule("Clavier", n => TickKeyboard()),
+                new EmpireModule("Messages", TickPendingNotices),
+                new EmpireModule("Téléphone", TickPhoneRequests),
+            };
+            empireModules = new[]
+            {
+                new EmpireModule("Alertes de défense", TickDefenseAlerts),
+                new EmpireModule("Revenus", n => TickPendingIncome()),
+                new EmpireModule("Effectifs", EmpireArmy.Tick),
+                new EmpireModule("Événements", EmpireWorld.Tick),
+                new EmpireModule("Drogue", EmpireDrugs.Tick),
+                new EmpireModule("Labos", EmpireLabs.Tick),
+                new EmpireModule("Missions", EmpireMissions.Tick),
+                new EmpireModule("Argent", EmpireMoney.Tick),
+                new EmpireModule("Gangs calmes", EmpireCalm.Tick),
+                new EmpireModule("Test des lieux", PlaceAudit.Tick),
+                new EmpireModule("Gangs du jeu", TickNativeLink),
+                new EmpireModule("Affichage de guerre", TickWarHud),
+                new EmpireModule("Planques", n => HideoutManager.instance.Tick(n)),
+                new EmpireModule("Visite de planque", HideoutVisit.TickManager),
+                new EmpireModule("Territoires", TickTerritoryAnnounce),
+                new EmpireModule("Sauvegarde", TickSave),
+            };
+        }
+
+        private void TickNativeLink(int now)
+        {
+            if (now < nextNativeLink) return;
+            nextNativeLink = now + 30000;
+            EmpireNatives.Apply();
+        }
+
+        private void TickWarHud(int now)
+        {
             GangWar fw = GangWarManager.instance.focusedWar;
-            if (fw != null && !string.IsNullOrEmpty(fw.empireHudText))
-            {
-                warHudText.Caption = fw.empireHudText;
-                warHudText.Position = new Point((int)GTA.UI.Screen.Width / 2, alerts.Exists(a => !a.arrived) ? 85 : 50);
-                warHudText.Draw();
-            }
-            HideoutManager.instance.Tick(now);
-            HideoutVisit.TickManager(now);
-            TickTerritoryAnnounce(now);
+            if (fw == null || string.IsNullOrEmpty(fw.empireHudText)) return;
+            warHudText.Caption = fw.empireHudText;
+            warHudText.Position = new Point((int)GTA.UI.Screen.Width / 2, alerts.Exists(a => !a.arrived) ? 85 : 50);
+            warHudText.Draw();
+        }
 
-            if (dataDirty && now - lastSaveTime > 5000)
-            {
-                Data.Save();
-                dataDirty = false;
-                lastSaveTime = now;
-            }
+        private void TickSave(int now)
+        {
+            if (!dataDirty || now - lastSaveTime <= 5000) return;
+            Data.Save();
+            dataDirty = false;
+            lastSaveTime = now;
         }
 
         private void OnAbort(object sender, EventArgs e)
