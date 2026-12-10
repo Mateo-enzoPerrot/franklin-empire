@@ -40,11 +40,11 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 |---|---|---|---|
 | QG de Strawberry | Families | `gcom_families_free` | [Davis Gang Interior](https://www.gta5-mods.com/maps/mlo-davis-gang-interior-add-on-fivem-sp) |
 | Maison de Grove Street | Families | `gcom_ballas_gang` | [Ballas Gang House](https://www.gta5-mods.com/maps/mlo-ballas-gang-house-add-on-fivem-sp-damax_xy) |
-| Motel de Davis | Families | `adis_crips_sp` | [Crips Gang Motel](https://www.gta5-mods.com/maps/mlo-crips-gang-motel-add-on-sp-fivem) |
+| Motel de Rancho | Families | `adis_crips_sp` | [Crips Gang Motel](https://www.gta5-mods.com/maps/mlo-crips-gang-motel-add-on-sp-fivem) |
 | QG des Vagos (Rancho) | Vagos | `pvagos` | [Vagos Hideout](https://www.gta5-mods.com/maps/mlo-vagos-hideout-add-on-sp-fivem-ragemp-alt-v) |
 | Garage de Little Seoul | Kkangpae | `joes_small_tuner_sp` | [Small Tuner Little Seoul](https://www.gta5-mods.com/maps/mlo-small-tuner-little-seoul-ragemp-fivem) |
 | Planque des Ballas (Vinewood) | Ballas | `jcstashhouse` | [JC's Stash House](https://www.gta5-mods.com/maps/mlo-jc-s-stash-house-fivem-sp) |
-| Base des docks | Mafia arménienne | `sd2` | [Secret Mafia Base](https://www.gta5-mods.com/maps/mlo-secret-weed-plantation-secret-mafia-base-fivem-addon-sp) |
+| Entrepôt du port | Mafia arménienne | `warehouseport` | [Warehouse Port](https://www.gta5-mods.com/maps/mlo-warehouse-port-add-on-sp-alt-v-ragemp-fivem-aspidemon) |
 | Bar des Lost (Paleto) | The Lost MC | `cclosp` | [Lost MC Bar Paleto](https://www.gta5-mods.com/maps/mlo-lost-mc-bar-paleto-bay-add-on-sp-fivem-altv) |
 | Caravane de l'Alamo | Rednecks | `brunx_casa_village` | [House Meth Lab](https://www.gta5-mods.com/maps/mlo-house-meth-lab) |
 | Planque de Mirror Park | Marabunta | `mirrorpark_hideout` | [Mirror Park Hideout](https://www.gta5-mods.com/maps/mlo-mirrorpark-hideout-add-on-sp-fivem) |
@@ -54,7 +54,8 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 
 **Important :**
 - Dans le `setup2.xml` de chaque pack, mets `<order value="100" />` (au lieu de 2). Sinon les DLC de Rockstar remettent des murs invisibles dans les portes.
-- **N'installe pas** « 4x Drug Lab » ni « Enhanced Coke Lab » : ils font planter le jeu vers La Mesa.
+- **N'installe pas** « 4x Drug Lab » ni « Enhanced Coke Lab » (plantage vers La Mesa), ni « Secret Mafia Base » (sa map ne se charge pas en solo).
+- Pour tout vérifier : appli Empire du téléphone → « Test : vérifier tous les lieux », puis lis `gangModData\Audit_lieux.txt`.
 - Un intérieur manquant n'empêche pas le jeu de marcher : la planque reste juste inaccessible.
 
 ## Compiler le mod
