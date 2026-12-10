@@ -19,15 +19,16 @@ Fork de [Gang and Turf Mod](https://github.com/lucasvinbr/GTA5GangMod) de lucasv
 - [ScriptHookV](http://www.dev-c.com/gtav/scripthookv/)
 - [ScriptHookVDotNet v3](https://github.com/scripthookvdotnet/scripthookvdotnet/releases)
 - [LemonUI](https://github.com/LemonUIbyLemon/LemonUI/releases) (version SHVDN3)
+- [iFruitAddon2](https://www.gta5-mods.com/scripts/ifruitaddon2) (pour l'appli téléphone de l'Empire)
 - [OpenIV](https://openiv.com/) avec **OpenIV.asi** installé (Tools → ASI Manager) et un dossier `mods`
 - Un fichier `GTAV\args.txt` contenant `-nobattleye` (sinon BattlEye bloque les mods ; `toggle-mods.bat` le désactive pour GTA Online)
 
 ## Installer le mod
 
-1. Récupère `FranklinEmpire.dll` (onglet **Releases** du dépôt, ou compile-le, voir plus bas).
-2. Copie-le dans `GTAV\scripts\`.
-3. Copie `toggle-mods.bat` à la racine de `GTAV\`.
-4. Installe les intérieurs (section suivante).
+1. Dans l'onglet **Releases**, télécharge `FranklinEmpire_mod.zip`.
+2. Décompresse-le **directement dans ton dossier `GTAV\`** (il contient `scripts\`, `gangModData\localization\` et `toggle-mods.bat`).
+3. Installe les intérieurs (section suivante).
+4. Lance le jeu en mode histoire : le mod crée ses fichiers de sauvegarde dans `gangModData\` au premier lancement.
 
 ## Les intérieurs (planques et labos)
 
@@ -77,4 +78,5 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 - `src\empire\` : tout ce qui est propre à « L'Empire » (carte, planques, labos, animations, missions…)
 - `src\empire\EmpireMap.cs` : la liste des planques, labos et intérieurs
 - `src\` (le reste) : le Gang and Turf Mod d'origine, modifié
-- `localization\` : les textes
+- `localization\` : les textes (à mettre dans `GTAV\gangModData\localization\`)
+- `FranklinEmpirePhone\` : l'appli téléphone (projet séparé, utilise ScriptHookVDotNet2 et iFruitAddon2 ; copie leurs DLL dans `FranklinEmpirePhone\libs\` pour compiler)

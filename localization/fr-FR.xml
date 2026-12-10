@@ -1,0 +1,1283 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LocalizationFile xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<LanguageCode>fr-FR</LanguageCode>
+	<Locales>
+		<LocaleKey>
+			<Key>playergang_default_name</Key>
+			<Value>Mon Gang</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_created_gang_for_player</Key>
+			<Value>Nouveau gang créé pour le joueur !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>test_locale</Key>
+			<Value>test de langue : oui, ça marche</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_enemy_gang_creation_failed</Key>
+			<Value>Échec de création du gang ennemi : fichier memberPool vide/invalide/introuvable. Ajoute des passants comme membres potentiels pour les gangs IA</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_gang_x_has_entered</Key>
+			<Value>Les {0} sont arrivés à San Andreas !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_gang_x_wiped_out</Key>
+			<Value>Les {0} ont été anéantis !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_money_won_from_zones</Key>
+			<Value>Argent gagné grâce à tes territoires :</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_must_wait_before_parachuting_backup_again</Key>
+			<Value>Tu dois attendre avant de rappeler un renfort en parachute ! (réglable)</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_too_many_members_around_or_no_member_registered</Key>
+			<Value>Trop de membres de gang dans le coin, ou tu n&apos;as enregistré aucun membre.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_must_control_territory_to_call_backup</Key>
+			<Value>Tu dois contrôler au moins un territoire pour appeler des renforts.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_need_x_to_call_parachuting</Key>
+			<Value>Il te faut {0} $ pour appeler un membre en parachute !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_must_wait_before_car_backup_again</Key>
+			<Value>Tu dois attendre avant de rappeler une voiture de renfort ! (réglable)</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_vehicle_on_its_way</Key>
+			<Value>Un véhicule arrive !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_too_many_members_around_or_no_member_or_car_registered</Key>
+			<Value>Trop de membres de gang dans le coin, ou tu n&apos;as enregistré aucun membre ou véhicule.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_need_x_to_call_vehicle_backup</Key>
+			<Value>Il te faut {0} $ pour appeler un véhicule !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_freemodemember_attempted_face_blending_invalid_ped_type</Key>
+			<Value>tentative de mélange de visage sur un type de personnage invalide :</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_warn_bad_memberpool_file</Key>
+			<Value>Avertissement Gang and Turf : fichier memberpool vide/invalide ! Les gangs ennemis n&apos;apparaîtront pas</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_failed_find_pot_member_style_x_color_y</Key>
+			<Value>aucun membre potentiel trouvé pour le style {0} et la couleur {1}</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_warn_bad_carpool_file</Key>
+			<Value>Avertissement Gang and Turf : fichier carpool vide/invalide ! Les gangs ennemis n&apos;auront pas de voitures</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_the_x_have_taken_y</Key>
+			<Value>Les {0} ont pris {1} !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_the_x_have_taken_y_from_the_z</Key>
+			<Value>Les {0} ont pris {1} aux {2} !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_member_was_arrested</Key>
+			<Value>Ton membre s&apos;est fait arrêter !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_last_used_protagonist</Key>
+			<Value>Dernier protagoniste utilisé</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_potential_spawn_removed</Key>
+			<Value>Point d&apos;apparition supprimé !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_potential_spawn_added</Key>
+			<Value>Point d&apos;apparition ajouté !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_car_told_to_backup</Key>
+			<Value>La voiture vient te couvrir !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_car_told_to_backup</Key>
+			<Value>Le véhicule vient te couvrir !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_member_joined_your_group</Key>
+			<Value>Un membre a rejoint ton groupe</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_member_left_your_group</Key>
+			<Value>Un membre a quitté ton groupe</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>notify_mod_abort_removing_blips</Key>
+			<Value>Gang and Turf : suppression des icônes. Si tu n&apos;as pas appuyé sur Inser, vérifie le journal et signale les erreurs.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_key_cannot_be_used_due_to_conflicts</Key>
+			<Value>Cette touche ne peut pas être utilisée : certains réglages deviendraient inaccessibles à cause de conflits.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_key_already_being_used_by_mod</Key>
+			<Value>Cette touche est déjà utilisée par une commande de ce mod.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_key_was_changed</Key>
+			<Value>Touche modifiée !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_title_mod_name</Key>
+			<Value>Gang and Turf</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_subtitle_mod_name</Key>
+			<Value>Menu principal</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_call_backup_vehicle_cost_x</Key>
+			<Value>Appeler un véhicule de renfort ({0} $)</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_desc_call_backup_vehicle</Key>
+			<Value>Appelle un véhicule de ton gang jusqu&apos;à ta position. Le conducteur descend à l&apos;arrivée.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_call_parachuting_member_cost_x</Key>
+			<Value>Appeler un membre en parachute ({0} $)</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_desc_call_parachuting_member</Key>
+			<Value>Appelle un membre qui saute en parachute jusqu&apos;à toi (sa survie n&apos;est pas garantie !).</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_member_of_gang_x</Key>
+			<Value>Membre des {0}</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_war_options</Key>
+			<Value>Options de guerre...</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_desc_war_options</Key>
+			<Value>Ouvre le menu de guerre, avec les options utiles pendant une guerre de gangs.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_gang_customization_upgrades</Key>
+			<Value>Personnalisation / Améliorations du gang...</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_desc_gang_customization_upgrades</Key>
+			<Value>Ouvre le menu de personnalisation et d&apos;améliorations du gang.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_mod_options</Key>
+			<Value>Options du mod...</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_desc_mod_options</Key>
+			<Value>Ouvre les options du mod. Les options absentes de ce menu se règlent uniquement dans le fichier ModOptions.xml.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_spawn_enemy_backup_vehicle</Key>
+			<Value>Faire venir un véhicule ennemi</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_desc_spawn_enemy_backup_vehicle</Key>
+			<Value>Fait apparaître un véhicule du gang IA choisi, qui essaie de te rejoindre.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_subtitle_select_gang_spawn_vehicle</Key>
+			<Value>Choisis le gang dont faire venir un véhicule</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_vehicle_spawned</Key>
+			<Value>Véhicule apparu !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_too_many_members_around_or_picked_gang_has_no_vehicles_members</Key>
+			<Value>Trop de membres de gang dans le coin, ou le gang choisi n&apos;a aucun véhicule/membre enregistré.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>mod_menu_title_gang_blip_color</Key>
+			<Value>Couleur du gang sur la carte</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_desc_gang_blip_color</Key>
+			<Value>Le changement se voit tout de suite sur les icônes de territoire. Clique ou appuie sur Entrée après avoir choisi pour enregistrer.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>mod_menu_title_gang_weapons</Key>
+			<Value>Armes du gang</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_gang_weapon_removed</Key>
+			<Value>Arme retirée !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_gang_weapon_bought</Key>
+			<Value>Arme ajoutée !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_not_enough_money_to_buy_gang_weapon</Key>
+			<Value>Tu n&apos;as pas assez d&apos;argent pour acheter cette arme pour ton gang.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>mod_menu_title_key_bindings</Key>
+			<Value>Touches</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_set_keybinding_gang_control</Key>
+			<Value>Touche du menu de gang</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_set_keybinding_gang_control_desc</Key>
+			<Value>Ouvre le menu du gang/mod. Avec Maj, ouvre le menu de recrutement. Par défaut : B.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_set_keybinding_zone_control</Key>
+			<Value>Touche de zone</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_set_keybinding_zone_control_desc</Key>
+			<Value>Affiche le nom et le propriétaire de la zone actuelle. Avec Maj, ouvre le menu de zone ; avec Ctrl, change l&apos;affichage des zones sur la carte. Par défaut : N.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_set_keybinding_add_remove_member_from_group</Key>
+			<Value>Ajouter/retirer un membre du groupe</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_set_keybinding_add_remove_member_from_group_desc</Key>
+			<Value>Ajoute ou retire du groupe le membre allié que tu vises. Les membres du groupe te suivent. Par défaut : H.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_set_keybinding_mind_control</Key>
+			<Value>Prendre le contrôle d&apos;un membre</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_set_keybinding_mind_control_desc</Key>
+			<Value>Prend le contrôle du membre allié que tu vises. Appuyer à nouveau sans viser personne te rend ton personnage. Par défaut : J.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_press_new_keybinding_for_command</Key>
+			<Value>Appuie sur la nouvelle touche pour cette commande.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>mod_menu_title_modoptions_submenu_main</Key>
+			<Value>Options du mod</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_toggle_modoption_notificationsEnabled</Key>
+			<Value>Notifications activées ?</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_notificationsEnabled_desc</Key>
+			<Value>Affiche ou non un message quand un gang prend une zone.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_ambientSpawningEnabled</Key>
+			<Value>Apparition de membres dans les rues ?</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_ambientSpawningEnabled_desc</Key>
+			<Value>Si activé, des membres du gang qui possède la zone où tu es apparaissent de temps en temps. N&apos;affecte pas les renforts ni les guerres.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_ignoreTurfOwnershipWhenAmbientSpawning</Key>
+			<Value>Apparitions : gangs au hasard</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_ignoreTurfOwnershipWhenAmbientSpawning_desc</Key>
+			<Value>Si activé, les membres qui apparaissent dans les rues viennent de n&apos;importe quel gang, pas seulement du propriétaire de la zone. N&apos;affecte pas les renforts ni les guerres.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_preventAIExpansion</Key>
+			<Value>Bloquer l&apos;expansion des gangs IA ?</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_preventAIExpansion_desc</Key>
+			<Value>Si coché, les gangs IA ne lancent pas de guerres et ne prennent pas les zones neutres.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_gangsCanBeWipedOut</Key>
+			<Value>Les gangs peuvent être anéantis ?</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_gangsCanBeWipedOut_desc</Key>
+			<Value>Si coché, un gang IA sans argent et sans zone est supprimé. Sinon, il reçoit un peu d&apos;argent pour continuer à se battre.</Value>
+		</LocaleKey>		
+<LocaleKey>
+			<Key>menu_toggle_modoption_showGangMemberBlips</Key>
+			<Value>Afficher les membres et voitures sur la carte ?</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_showGangMemberBlips_desc</Key>
+			<Value>Si désactivé, les membres et voitures n&apos;ont plus d&apos;icône. (Ne concerne que ceux qui apparaissent après le changement)</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_membersSpawnWithMeleeOnly</Key>
+			<Value>Membres armés au corps à corps seulement ?</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_membersSpawnWithMeleeOnly_desc</Key>
+			<Value>Si coché, tous les membres n&apos;ont que des armes de mêlée, même si leur gang a acheté des armes à feu ou commence avec des pistolets.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_warAgainstPlayerEnabled</Key>
+			<Value>Les gangs ennemis peuvent attaquer tes territoires ?</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_warAgainstPlayerEnabled_desc</Key>
+			<Value>Si décoché, les gangs ennemis ne te déclarent jamais la guerre, mais toi tu peux toujours les attaquer.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_forceSpawnCars</Key>
+			<Value>Les voitures de renfort peuvent se téléporter ?</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_forceSpawnCars_desc</Key>
+			<Value>Si activé, une voiture de renfort qui met trop de temps se téléporte près de toi. Ne concerne que les véhicules alliés.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_gangsStartWithPistols</Key>
+			<Value>Les gangs commencent avec des pistolets ?</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_gangsStartWithPistols_desc</Key>
+			<Value>Si coché, tous les gangs sauf le tien commencent avec des pistolets. Les gangs déjà en ville n&apos;en reçoivent pas.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_toggle_modoption_joypadControls</Key>
+			<Value>Commandes manette ?</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_joypadControls_desc</Key>
+			<Value>Active les commandes manette en visant : recruter (croix droite), renforts (croix gauche), infos de zone (croix haut). Merci à zixum.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_joypad_controls_activated</Key>
+			<Value>Commandes manette activées. Pense à les désactiver si tu joues au clavier/souris, car elles marchent aussi avec.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_protagonistsAreSpectators</Key>
+			<Value>Joueur spectateur</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_protagonistsAreSpectators_desc</Key>
+			<Value>Si activé, tous les gangs t&apos;ignorent, même pendant les guerres.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_open_key_bindings</Key>
+			<Value>Touches...</Value>
+		</LocaleKey>
+                <LocaleKey>
+			<Key>menu_button_open_key_bindings_desc</Key>
+			<Value>Ouvre le menu des touches, pour choisir les touches des commandes du mod.</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>menu_button_force_run_update_ai_gangs</Key>
+			<Value>Forcer une mise à jour des gangs IA</Value>
+		</LocaleKey>
+                <LocaleKey>
+			<Key>menu_button_force_run_update_ai_gangs_desc</Key>
+			<Value>Les gangs IA tentent immédiatement de s&apos;améliorer et/ou d&apos;envahir des territoires. Leurs mises à jour normales continuent ensuite.</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>menu_button_force_ai_gang_attack_this_zone</Key>
+			<Value>Forcer un gang IA à attaquer cette zone</Value>
+		</LocaleKey>
+                <LocaleKey>
+			<Key>menu_button_force_ai_gang_attack_this_zone_desc</Key>
+			<Value>Si tu contrôles cette zone, un gang IA au hasard l&apos;attaque et une guerre commence. Ça ne lui coûte rien.</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>subtitle_couldnt_start_forced_war</Key>
+			<Value>Impossible de lancer une guerre. Une guerre est-elle déjà en cours ici ?</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>subtitle_zone_you_in_not_controlled_by_your_gang</Key>
+			<Value>Cette zone n&apos;est pas contrôlée par ton gang.</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>subtitle_zone_you_in_not_takeable</Key>
+			<Value>Cette zone n&apos;est pas prenable.</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>subtitle_no_enemy_gangs_exist</Key>
+			<Value>Il n&apos;y a aucun gang ennemi à San Andreas !</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>menu_button_reload_modoptions</Key>
+			<Value>Recharger les options</Value>
+		</LocaleKey>
+                <LocaleKey>
+			<Key>menu_button_reload_modoptions_desc</Key>
+			<Value>Recharge le fichier ModOptions. À utiliser si tu l&apos;as modifié pendant la partie.</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>menu_button_reset_weapon_list_prices</Key>
+			<Value>Remettre armes et prix par défaut</Value>
+		</LocaleKey>
+                <LocaleKey>
+			<Key>menu_button_reset_weapon_list_prices_desc</Key>
+			<Value>Remet la liste d&apos;armes du fichier ModOptions par défaut. Effet immédiat.</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>menu_button_reset_modoptions</Key>
+			<Value>Remettre toutes les options par défaut</Value>
+		</LocaleKey>
+                <LocaleKey>
+			<Key>menu_button_reset_modoptions_desc</Key>
+			<Value>Remet toutes les options du fichier ModOptions par défaut (sauf les noms possibles des gangs). Effet immédiat.</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>mod_menu_title_gang_car_colors</Key>
+			<Value>Couleurs des voitures du gang</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>mod_menu_title_car_colors_list</Key>
+			<Value>Liste des couleurs</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>menu_button_customize_primary_car_color</Key>
+			<Value>Couleur principale des voitures</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>menu_button_customize_secondary_car_color</Key>
+			<Value>Couleur secondaire des voitures</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>subtitle_gang_vehicle_color_changed</Key>
+			<Value>Couleur des véhicules du gang modifiée !</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>menu_button_pick_car_color_desc</Key>
+			<Value>Aperçu possible si tu es dans un véhicule. Clique ou appuie sur Entrée pour valider.</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>mod_menu_title_gang_customize</Key>
+			<Value>Personnalisation / Améliorations</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>menu_button_rename_gang</Key>
+			<Value>Renommer le gang</Value>
+		</LocaleKey>
+                <LocaleKey>
+			<Key>menu_button_rename_gang_desc</Key>
+			<Value>Ouvre la saisie pour changer le nom du gang.</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>subtitle_your_gang_now_known_as_the_</Key>
+			<Value>Ton gang s&apos;appelle maintenant :</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_the_gang_now_known_as_the_</Key>
+			<Value>Le gang s&apos;appelle maintenant :</Value>
+		</LocaleKey>
+				<LocaleKey>
+			<Key>subtitle_name_not_allowed</Key>
+			<Value>Ce nom n&apos;est pas autorisé, désolé ! (Il est peut-être déjà pris)</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_select_gang_to_edit</Key>
+			<Value>Choisir un gang</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_prefix_selected_gang</Key>
+			<Value>Gang choisi :</Value>
+		</LocaleKey>
+                <LocaleKey>
+			<Key>menu_button_select_gang_to_edit_desc</Key>
+			<Value>Choisis le gang à modifier.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_subtitle_select_gang_to_edit</Key>
+			<Value>Choisis le gang à modifier</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_kill_gang</Key>
+			<Value>Supprimer ce gang</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_kill_gang_desc</Key>
+			<Value>Retire ce gang du jeu et l&apos;ajoute au fichier WipedOutGangs. Toutes ses zones deviennent neutres.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_subtitle_confirm_kill_gang</Key>
+			<Value>Suppression du gang. Tu es sûr ?</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_create_ai_gang</Key>
+			<Value>Créer un nouveau gang IA</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_create_ai_gang_desc</Key>
+			<Value>Crée un gang IA avec un nom et des couleurs au hasard, et le sélectionne. Aucun membre ni véhicule n&apos;est enregistré, il faudra le faire après.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_warn_gang_has_no_members</Key>
+			<Value>ATTENTION : aucun type de membre !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_warn_gang_has_no_members_desc</Key>
+			<Value>Sans type de membre, aucun membre de ce gang n&apos;apparaîtra ! Enregistre-en un avec le menu de recrutement (Maj+B) face à un passant.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_subtitle_confirm_auto_add_gang_members</Key>
+			<Value>Ajouter des membres automatiquement ?</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_warn_gang_has_no_vehicles</Key>
+			<Value>ATTENTION : aucun véhicule !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_warn_gang_has_no_vehicles_desc</Key>
+			<Value>Sans véhicule enregistré, aucune voiture de ce gang n&apos;apparaîtra ! Enregistre-en un avec le menu de recrutement (Maj+B) en étant dedans.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_subtitle_confirm_auto_add_gang_vehicles</Key>
+			<Value>Ajouter des véhicules automatiquement ?</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_toggle_is_gang_player_owned</Key>
+			<Value>C&apos;est ton gang ?</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_toggle_is_gang_player_owned_desc</Key>
+			<Value>Si coché, c&apos;est ton gang actuel. Sinon, tu peux en faire ton gang, mais tu quitteras celui que tu avais.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_submenu_gang_upgrades</Key>
+			<Value>Améliorations du gang...</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_submenu_gang_upgrades_desc</Key>
+			<Value>Ouvre les améliorations : caractéristiques des membres et force générale du gang.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_submenu_gang_weapons</Key>
+			<Value>Armes du gang...</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_submenu_gang_weapons_desc</Key>
+			<Value>Ouvre le menu des armes : acheter et revendre les armes des membres.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_submenu_gang_preferred_weapons</Key>
+			<Value>Armes voulues par le gang...</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_submenu_gang_preferred_weapons_desc</Key>
+			<Value>Ouvre le menu des armes, pour choisir celles que ce gang doit essayer d&apos;acheter.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_submenu_gang_car_colors</Key>
+			<Value>Couleurs des voitures du gang...</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_submenu_gang_car_colors_desc</Key>
+			<Value>Ouvre le menu pour changer la couleur des véhicules du gang.</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_submenu_gang_blip_color</Key>
+			<Value>Couleur du gang sur la carte...</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_submenu_gang_blip_color_desc</Key>
+			<Value>Ouvre le menu pour changer la couleur des icônes du gang (membres, véhicules et territoires).</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>mod_menu_title_pick_ai_gang</Key>
+			<Value>Choisir un gang IA</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>mod_menu_title_yes_no</Key>
+			<Value>Confirmation</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>button_confirmation_yes</Key>
+			<Value>Oui</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>button_confirmation_no</Key>
+			<Value>Non</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>mod_menu_title_pick_a_gang</Key>
+			<Value>Choisir un gang</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>subtitle_selected_gang_not_found</Key>
+			<Value>Gang introuvable ! A-t-il été anéanti ou renommé ?</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>mod_menu_title_war_options</Key>
+			<Value>Options de guerre</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>menu_button_skip_current_war</Key>
+			<Value>Terminer la guerre en cours</Value>
+		</LocaleKey>
+               <LocaleKey>
+			<Key>menu_button_skip_current_war_desc</Key>
+			<Value>Si une guerre est en cours, elle se termine tout de suite. Le résultat dépend de la force et des renforts des gangs, avec une part de hasard.</Value>
+		</LocaleKey>
+			   <LocaleKey>
+			<Key>menu_toggle_modoption_showReinforcementCountsForAIWars</Key>
+			<Value>Afficher les renforts des guerres IA</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_showReinforcementCountsForAIWars_desc</Key>
+			<Value>Si activé, les renforts s&apos;affichent aussi dans les guerres où ton gang n&apos;est pas impliqué.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_lockCurWarReinforcementCount</Key>
+			<Value>Bloquer les renforts de la guerre en cours</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_modoption_lockCurWarReinforcementCount_desc</Key>
+			<Value>Si activé, les renforts de la guerre en cours ne baissent jamais : la guerre ne finit jamais. N&apos;affecte pas les guerres lointaines résolues automatiquement.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_no_war_in_progress_here</Key>
+			<Value>Aucune guerre en cours ici.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_submenu_war_potential_spawns</Key>
+			<Value>Points d&apos;apparition des guerres...</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_submenu_war_potential_spawns_desc</Key>
+			<Value>Ouvre le menu pour voir, créer et supprimer les points d&apos;apparition utilisés pendant les guerres.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>mod_menu_title_war_potential_spawns</Key>
+			<Value>Points d&apos;apparition des guerres</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_show_pot_spawns_on_map</Key>
+			<Value>Afficher les points sur la carte</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_show_pot_spawns_on_map_desc</Key>
+			<Value>Pour le débogage. Si activé, les points les plus proches sont marqués sur la carte.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_add_pot_spawn_here</Key>
+			<Value>Ajouter un point d&apos;apparition ici</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_add_pot_spawn_here_desc</Key>
+			<Value>Ajoute ta position comme point d&apos;apparition/de contrôle pour les guerres. Tu dois être au sol !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_remove_nearby_pot_spawn</Key>
+			<Value>Supprimer le point proche</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_remove_nearby_pot_spawn_desc</Key>
+			<Value>Supprime le premier point d&apos;apparition trouvé à proximité.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_must_be_on_ground_add_pot_spawn</Key>
+			<Value>Tu dois être au sol pour ajouter un point d&apos;apparition !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_pot_spawn_added</Key>
+			<Value>Point d&apos;apparition ajouté !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_another_pot_spawn_too_close</Key>
+			<Value>Un autre point d&apos;apparition est trop proche !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_pot_spawn_removed</Key>
+			<Value>Point d&apos;apparition supprimé !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_no_pot_spawn_nearby</Key>
+			<Value>Aucun point d&apos;apparition à proximité ! Rapproche-toi.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>mod_menu_title_gang_upgrades</Key>
+			<Value>Améliorations du gang</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_upgrade_member_health</Key>
+			<Value>Améliorer la santé des membres</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_upgrade_member_health_desc</Key>
+			<Value>Augmente la santé de départ et maximale des membres. Le prix augmente à chaque amélioration. Limite réglable dans ModOptions.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_upgrade_member_armor</Key>
+			<Value>Améliorer le gilet des membres</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_upgrade_member_armor_desc</Key>
+			<Value>Augmente le gilet pare-balles de départ des membres. Le prix augmente à chaque amélioration. Limite réglable dans ModOptions.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_upgrade_member_accuracy</Key>
+			<Value>Améliorer la précision des membres</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_upgrade_member_accuracy_desc</Key>
+			<Value>Augmente la précision de tir des membres. Le prix augmente à chaque amélioration. Limite réglable dans ModOptions.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_upgrade_gang_base_strength</Key>
+			<Value>Améliorer la force de base du gang</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_upgrade_gang_base_strength_desc</Key>
+			<Value>Augmente le niveau des territoires que tu prends : plus de revenus, plus de renforts en guerre et moins de police. Limite réglable dans ModOptions.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_member_health_upgraded</Key>
+			<Value>Santé des membres améliorée !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_member_health_maxed_configurable</Key>
+			<Value>La santé (ou le gilet) de tes membres est au maximum (réglable dans ModOptions)</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_not_enough_money_for_upgrade</Key>
+			<Value>Tu n&apos;as pas assez d&apos;argent pour cette amélioration.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_member_armor_upgraded</Key>
+			<Value>Gilet des membres amélioré !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_member_health_maxed_configurable</Key>
+			<Value>La santé (ou le gilet) de tes membres est au maximum (réglable dans ModOptions)</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_member_accuracy_upgraded</Key>
+			<Value>Précision des membres améliorée !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_member_accuracy_maxed_configurable</Key>
+			<Value>La précision de tes membres est au maximum (réglable dans ModOptions)</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_gang_strength_upgraded</Key>
+			<Value>Force de base du gang améliorée !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_gang_strength_maxed_configurable</Key>
+			<Value>La force de base de ton gang est au maximum (réglable dans ModOptions)</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>mod_menu_title_member_registration</Key>
+			<Value>Recrutement de membres</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>mod_menu_title_vehicle_registration</Key>
+			<Value>Enregistrement de véhicules</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_ped_selected</Key>
+			<Value>personnage sélectionné !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_couldnt_find_ped_in_front_selected_self</Key>
+			<Value>Personne devant toi ! C&apos;est toi qui es sélectionné.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_vehicle_selected</Key>
+			<Value>véhicule sélectionné !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_color_white</Key>
+			<Value>Blanc</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_color_black</Key>
+			<Value>Noir</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_color_red</Key>
+			<Value>Rouge</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_color_green</Key>
+			<Value>Vert</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_color_blue</Key>
+			<Value>Bleu</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_color_yellow</Key>
+			<Value>Jaune</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_color_gray</Key>
+			<Value>Gris</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_color_pink</Key>
+			<Value>Rose</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_color_purple</Key>
+			<Value>Violet</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_style_business</Key>
+			<Value>Business</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_style_street</Key>
+			<Value>Rue</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_style_beach</Key>
+			<Value>Plage</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_style_special</Key>
+			<Value>Spécial</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_listitem_member_style</Key>
+			<Value>Style vestimentaire</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_listitem_member_style_desc</Key>
+			<Value>Façon dont le membre est habillé. Sert à l&apos;IA pour choisir ses membres (si le style du gang IA correspond, il peut choisir ce membre).</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_listitem_member_color</Key>
+			<Value>Couleur du membre</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_listitem_member_color_desc</Key>
+			<Value>Couleur associée au membre. Sert à l&apos;IA pour choisir ses membres (si la couleur du gang IA correspond, il peut choisir ce membre).</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_extended_member_registration</Key>
+			<Value>Sauvegarde étendue</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_toggle_extended_member_registration_desc</Key>
+			<Value>Si activé, enregistre tous les vêtements des personnages non freemode. Peut aider avec certains personnages ajoutés.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_save_pot_member_for_ai_gangs</Key>
+			<Value>Enregistrer comme membre possible des futurs gangs IA</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_save_pot_member_for_ai_gangs_desc</Key>
+			<Value>Enregistre le personnage choisi comme membre potentiel. Les gangs IA pourront le recruter.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_potential_freemode_member_added</Key>
+			<Value>Membre potentiel (freemode) ajouté !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_similar_potential_member_exists</Key>
+			<Value>Un membre potentiel similaire existe déjà.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_potential_member_added</Key>
+			<Value>Membre potentiel ajouté !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_save_member_to_your_gang</Key>
+			<Value>Enregistrer ce type pour ton gang</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_save_member_to_your_gang_desc</Key>
+			<Value>Enregistre ce type de personnage comme membre de ton gang. Le passant lui-même ne devient pas membre.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_your_gang_has_similar_member</Key>
+			<Value>Ton gang a déjà un membre similaire.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_save_member_for_specific_enemy_gang</Key>
+			<Value>Enregistrer ce type pour un gang ennemi...</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_that_gang_has_similar_member</Key>
+			<Value>Ce gang a déjà un membre similaire.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_remove_member_respective_gang</Key>
+			<Value>Retirer ce type de son gang</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_remove_member_respective_gang_desc</Key>
+			<Value>Si ce type de personnage appartenait à un gang, il n&apos;en fait plus partie. Le personnage lui-même reste membre. Marche pour ton gang et les ennemis.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_ped_not_in_any_gang</Key>
+			<Value>Ce personnage ne semble faire partie d&apos;aucun gang.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_member_removed</Key>
+			<Value>Membre retiré !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_remove_member_all_gangs_pool</Key>
+			<Value>Retirer ce type de tous les gangs et de la liste</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_remove_member_all_gangs_pool_desc</Key>
+			<Value>Retire ce type de personnage de tous les gangs et de la liste des membres possibles : les futurs gangs ne l&apos;utiliseront plus. Le personnage lui-même reste membre.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_ped_removed_from_pool</Key>
+			<Value>Type retiré de la liste ! (Il peut en rester des similaires)</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_ped_not_in_pool</Key>
+			<Value>Type introuvable dans la liste.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_make_ped_friendly_your_gang</Key>
+			<Value>Rendre ce personnage allié de ton gang</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_make_ped_friendly_your_gang_desc</Key>
+			<Value>Le personnage choisi (et tout son groupe) devient allié de ton gang. Impossible avec les flics ou les gangs du mod ! NOTE : ne dure que jusqu&apos;au prochain rechargement des scripts</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_cannot_make_member_friendly</Key>
+			<Value>C&apos;est un membre de gang ! Les membres de gang ne peuvent pas devenir alliés</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_ped_group_is_now_friendly</Key>
+			<Value>Le groupe de ce personnage est maintenant allié !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_cannot_make_cop_friendly</Key>
+			<Value>C&apos;est un flic ! Les flics ne peuvent pas devenir alliés</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_register_vehicle_ai_gangs</Key>
+			<Value>Rendre ce véhicule utilisable par les gangs IA</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_register_vehicle_ai_gangs_desc</Key>
+			<Value>Le type de véhicule que tu conduis pourra être choisi par les gangs IA.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_vehicle_added_pool</Key>
+			<Value>Véhicule ajouté à la liste !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_vehicle_already_in_pool</Key>
+			<Value>Ce véhicule est déjà dans la liste.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_not_inside_vehicle</Key>
+			<Value>Tu n&apos;es pas dans un véhicule.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_register_vehicle_your_gang</Key>
+			<Value>Enregistrer ce véhicule pour ton gang</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_register_vehicle_your_gang_desc</Key>
+			<Value>Le type de véhicule que tu conduis devient un des véhicules de ton gang.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_vehicle_added_to_gang</Key>
+			<Value>Véhicule ajouté au gang !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_vehicle_already_in_your_gang</Key>
+			<Value>Ce véhicule est déjà enregistré pour ton gang.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_register_vehicle_specific_enemy_gang</Key>
+			<Value>Enregistrer ce véhicule pour un gang ennemi...</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_vehicle_already_in_that_gang</Key>
+			<Value>Ce véhicule est déjà enregistré pour ce gang.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_remove_vehicle_from_your_gang</Key>
+			<Value>Retirer ce véhicule de ton gang</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_remove_vehicle_from_your_gang_desc</Key>
+			<Value>Retire le type de véhicule que tu conduis des véhicules de ton gang.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_vehicle_removed</Key>
+			<Value>Véhicule retiré du gang !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_vehicle_not_in_your_gang</Key>
+			<Value>Ce véhicule n&apos;est pas enregistré pour ton gang.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_remove_vehicle_all_gangs_pool</Key>
+			<Value>Retirer ce véhicule de tous les gangs et de la liste</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_remove_vehicle_all_gangs_pool_desc</Key>
+			<Value>Retire le type de véhicule que tu conduis de tous les gangs, y compris le tien. Les gangs en prendront un autre si besoin.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_vehicle_removed_pool</Key>
+			<Value>Véhicule retiré de la liste !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_vehicle_not_in_pool</Key>
+			<Value>Véhicule introuvable dans la liste.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>mod_menu_title_zone_controls</Key>
+			<Value>Contrôle de zone</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_zone_x_is_now_neutral</Key>
+			<Value>{0} est de nouveau neutre.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_your_gang_doesnt_own_this_zone</Key>
+			<Value>Ton gang ne possède pas cette zone.</Value>
+		</LocaleKey>
+^<LocaleKey>
+			<Key>menu_button_take_zone_cost_x_desc</Key>
+			<Value>Ajoute la zone où tu es au territoire de ton gang. Si elle est libre, elle est à toi tout de suite pour {0} $. Si elle appartient à un autre gang, une bataille commence !</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_upgrade_zone</Key>
+			<Value>Améliorer la zone actuelle</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_upgrade_zone_not_takeable_suffix</Key>
+			<Value>(Non prenable)</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_start_war_light_attack</Key>
+			<Value>Attaque légère</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_start_war_medium_attack</Key>
+			<Value>Attaque moyenne</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_start_war_large_attack</Key>
+			<Value>Grosse attaque</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_start_war_massive_attack</Key>
+			<Value>Attaque massive</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>zone_attack_submenu_main</Key>
+			<Value>Options d&apos;attaque</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_custom_zones_menu</Key>
+			<Value>Modifier/Créer des zones perso...</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_desc_custom_zones_menu</Key>
+			<Value>Ouvre le menu des zones personnalisées</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_add_zone_to_takeables_set_blip_pos</Key>
+			<Value>Rendre la zone prenable / Placer son icône ici</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_button_desc_add_zone_to_takeables_set_blip_pos</Key>
+			<Value>Rend la zone où tu es prenable par les gangs et/ou place ici son point de référence (l&apos;icône de la zone s&apos;affichera ici).</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>subtitle_zone_data_updated</Key>
+			<Value>Données de la zone mises à jour !</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>mod_menu_title_specific_member_registration</Key>
+			<Value>Recrutement de membre</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>mod_menu_title_specific_vehicle_registration</Key>
+			<Value>Enregistrement de véhicule</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_listitem_member_aggressiveness</Key>
+			<Value>Agressivité des membres</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>menu_listitem_member_aggressiveness_desc</Key>
+			<Value>Règle l&apos;agressivité des membres de tous les gangs. Très agressifs : tirent à vue sur les flics et les autres gangs. Agressifs : tirent à vue seulement sur les autres gangs. Défensifs : tirent seulement si l&apos;un d&apos;eux est attaqué ou visé.</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_aggressiveness_level_very_aggressive</Key>
+			<Value>Très agressif</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_aggressiveness_level_aggressive</Key>
+			<Value>Agressif</Value>
+		</LocaleKey>
+<LocaleKey>
+			<Key>member_aggressiveness_level_defensive</Key>
+			<Value>Défensif</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_0</Key>
+			<Value>blanc</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_4</Key>
+			<Value>blanc 2</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_13</Key>
+			<Value>blanc neige</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_1</Key>
+			<Value>rouge</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_6</Key>
+			<Value>rouge 2</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_76</Key>
+			<Value>rouge foncé</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_2</Key>
+			<Value>vert</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_11</Key>
+			<Value>vert 2</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_25</Key>
+			<Value>vert foncé</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_52</Key>
+			<Value>vert très foncé</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_15</Key>
+			<Value>turquoise</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_3</Key>
+			<Value>bleu</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_18</Key>
+			<Value>bleu clair</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_38</Key>
+			<Value>bleu foncé</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_54</Key>
+			<Value>bleu très foncé</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_7</Key>
+			<Value>violet</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_19</Key>
+			<Value>violet 2</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_27</Key>
+			<Value>violet foncé</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_83</Key>
+			<Value>violet foncé 2</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_58</Key>
+			<Value>violet très foncé</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_17</Key>
+			<Value>orange</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_51</Key>
+			<Value>orange 2</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_44</Key>
+			<Value>orange 3</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_20</Key>
+			<Value>gris</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_39</Key>
+			<Value>gris clair</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_21</Key>
+			<Value>marron</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_56</Key>
+			<Value>beige</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_23</Key>
+			<Value>rose</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_8</Key>
+			<Value>rose 2</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_41</Key>
+			<Value>rose doux</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_48</Key>
+			<Value>rose vif</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_40</Key>
+			<Value>noir</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_66</Key>
+			<Value>jaune</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_28</Key>
+			<Value>doré</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_46</Key>
+			<Value>jaune 2</Value>
+		</LocaleKey>
+		<LocaleKey>
+			<Key>blip_color_name_33</Key>
+			<Value>jaune clair</Value>
+		</LocaleKey>
+	</Locales>
+</LocalizationFile>

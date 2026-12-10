@@ -1,0 +1,1 @@
+﻿Copie ici ScriptHookVDotNet2.dll et iFruitAddon2.dll depuis ton dossier GTA V avant de compiler.
