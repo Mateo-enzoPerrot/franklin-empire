@@ -1,7 +1,8 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using GTA;
+using GTA.Math;
 using GTA.Native;
 using GTA.UI;
 using LemonUI.Menus;
@@ -9,30 +10,47 @@ using LemonUI.Menus;
 namespace GTA.GangAndTurfMod
 {
     /// <summary>
-    /// Franklin : L'Empire — the Empire menus shown on a device instead of the flat menu at the top of the screen:
-    /// a phone in Franklin's hand (anywhere), or the screen of the desk in his hideouts.
-    /// The LemonUI menus keep doing all the work (items, navigation, actions); they are only drawn off-screen,
+    /// Franklin : L'Empire — the Empire menus shown on a device, iPad / iPhone style:
+    /// the tablet of the place (hideout or lab) that Franklin holds in his hands, or the Empire app of his phone.
+    /// The first page of each device is a home screen of app tiles; the other pages are rounded lists.
+    /// The LemonUI menus keep doing all the work (items, navigation, actions); they are drawn out of sight
     /// and this class draws what they hold on the device.
     /// </summary>
     public static class EmpireScreen
     {
         public enum Device { phone, desk }
+        public enum Theme { phone, hideout, lab }
 
-        /// <summary>the device the next menu opens on (the hideout desk sets it; it goes back to the phone when everything closes)</summary>
+        private class Home { public string title, subtitle, info; public Theme theme; }
+
+        /// <summary>the device the next menu opens on (the place's desk sets it; it goes back to the phone when everything closes)</summary>
         public static Device Mode = Device.phone;
 
         private static readonly List<NativeMenu> menus = new List<NativeMenu>();
+        private static readonly Dictionary<NativeMenu, Home> homes = new Dictionary<NativeMenu, Home>();
         private static bool wasOpen;
         private static Device openedOn;
+        private static Theme theme = Theme.phone;
+        private static Prop tablet;
 
-        // colours
-        private static readonly Color Bezel = Color.FromArgb(245, 12, 12, 14);
-        private static readonly Color ScreenBg = Color.FromArgb(240, 18, 20, 24);
-        private static readonly Color Accent = Color.FromArgb(255, 46, 160, 67);      // Families green
-        private static readonly Color AccentDim = Color.FromArgb(255, 30, 92, 44);
-        private static readonly Color Row = Color.FromArgb(255, 28, 31, 37);
-        private static readonly Color Text = Color.FromArgb(255, 235, 238, 242);
-        private static readonly Color Muted = Color.FromArgb(255, 140, 148, 160);
+        // iOS-like palette
+        private static readonly Color Frame = Color.FromArgb(255, 28, 28, 30);
+        private static readonly Color Bg = Color.FromArgb(255, 242, 242, 247);
+        private static readonly Color Card = Color.FromArgb(255, 255, 255, 255);
+        private static readonly Color Ink = Color.FromArgb(255, 18, 18, 20);
+        private static readonly Color Grey = Color.FromArgb(255, 132, 132, 140);
+        private static readonly Color Sep = Color.FromArgb(255, 222, 222, 228);
+        private static readonly Color Blue = Color.FromArgb(255, 10, 132, 255);
+
+        private static Color Accent(Theme t)
+        {
+            switch (t)
+            {
+                case Theme.hideout: return Color.FromArgb(255, 48, 176, 92);   // gang green
+                case Theme.lab: return Color.FromArgb(255, 255, 149, 0);       // lab orange
+                default: return Blue;
+            }
+        }
 
         /// <summary>every Empire menu goes through here: it keeps working but is drawn out of sight</summary>
         public static void Register(NativeMenu menu)
@@ -40,6 +58,37 @@ namespace GTA.GangAndTurfMod
             menu.Offset = new PointF(-5000f, -5000f);
             menus.Add(menu);
         }
+
+        /// <summary>marks a menu as the home screen of a device (shown as app tiles), with what the header says</summary>
+        public static void SetHome(NativeMenu menu, string title, string subtitle, string info, Theme t)
+        {
+            homes[menu] = new Home { title = title, subtitle = subtitle, info = info, theme = t };
+        }
+
+        /// <summary>home screens are a grid: up/down jump a row (LemonUI itself only steps one line), left/right step one tile</summary>
+        private static int pendingJump, jumpFrom;
+        private static NativeMenu jumpMenu;
+
+        /// <summary>called every frame before the menu pool is processed</summary>
+        public static void BeforeMenus()
+        {
+            pendingJump = 0;
+            jumpMenu = menus.Find(m => m.Visible && homes.ContainsKey(m));
+            if (jumpMenu == null) return;
+            jumpFrom = jumpMenu.SelectedIndex;
+            int cols = Columns(openedOn);
+            if (Pressed(Control.FrontendUp)) pendingJump = -cols;
+            else if (Pressed(Control.FrontendDown)) pendingJump = cols;
+            else if (Pressed(Control.FrontendLeft)) pendingJump = -1;
+            else if (Pressed(Control.FrontendRight)) pendingJump = 1;
+        }
+
+        private static bool Pressed(Control c)
+        {
+            return Function.Call<bool>(Hash.IS_DISABLED_CONTROL_JUST_PRESSED, 2, (int)c) || Function.Call<bool>(Hash.IS_CONTROL_JUST_PRESSED, 2, (int)c);
+        }
+
+        private static int Columns(Device d) { return d == Device.desk ? 4 : 3; }
 
         /// <summary>called every frame after the menu pool was processed</summary>
         public static void Draw()
@@ -61,82 +110,207 @@ namespace GTA.GangAndTurfMod
                 wasOpen = true;
             }
 
-            if (openedOn == Device.desk) DrawDevice(open, new RectangleF(250f, 105f, 780f, 500f), 30f, "Ordinateur de la planque", true);
-            else DrawDevice(open, new RectangleF(935f, 175f, 285f, 500f), 32f, "iFruit", false);
+            // grid navigation on home screens (applied over LemonUI's own one-line step)
+            if (pendingJump != 0 && jumpMenu == open && open.Items.Count > 0)
+            {
+                int next = jumpFrom + pendingJump;
+                if (next < 0) next = 0;
+                if (next > open.Items.Count - 1) next = open.Items.Count - 1;
+                if (next != open.SelectedIndex) open.SelectedIndex = next;
+            }
+
+            Home home;
+            if (homes.TryGetValue(open, out home)) theme = home.theme;
+            if (openedOn == Device.desk) DrawTablet(open, home);
+            else DrawPhone(open, home);
+
+            // keep the device in hand while a page is open (the animation could have been interrupted)
+            if (openedOn == Device.desk && p.Exists() && !Function.Call<bool>(Hash.IS_ENTITY_PLAYING_ANIM, p.Handle, TabletDict, TabletAnim, 3)) PlayTabletAnim(p);
         }
 
-        private static void DrawDevice(NativeMenu menu, RectangleF r, float rowH, string deviceName, bool wide)
+        #region devices
+
+        private static void DrawTablet(NativeMenu menu, Home home)
         {
-            // body, then the screen inside it
-            Box(r.X, r.Y, r.Width, r.Height, Bezel);
-            float inset = wide ? 14f : 10f;
-            RectangleF s = new RectangleF(r.X + inset, r.Y + inset + (wide ? 0f : 8f), r.Width - inset * 2, r.Height - inset * 2 - (wide ? 0f : 16f));
-            Box(s.X, s.Y, s.Width, s.Height, ScreenBg);
-            if (!wide) Box(r.X + r.Width / 2 - 25f, r.Y + 6f, 50f, 5f, Color.FromArgb(255, 40, 40, 44)); // speaker slot
+            // an iPad held in landscape: almost square, thin black bezel, rounded corners
+            RectangleF body = new RectangleF(300f, 95f, 680f, 520f);
+            Round(body.X, body.Y, body.Width, body.Height, 22f, Frame);
+            RectangleF s = new RectangleF(body.X + 16f, body.Y + 16f, body.Width - 32f, body.Height - 32f);
+            Round(s.X, s.Y, s.Width, s.Height, 12f, Bg);
+            Box(body.X + body.Width / 2f - 3f, body.Y + 6f, 6f, 6f, Color.FromArgb(255, 50, 50, 54)); // camera
+            DrawScreen(menu, home, s, true);
+        }
 
-            // status bar: time of day and device
+        private static void DrawPhone(NativeMenu menu, Home home)
+        {
+            // an iPhone in the right hand corner
+            RectangleF body = new RectangleF(950f, 150f, 270f, 540f);
+            Round(body.X, body.Y, body.Width, body.Height, 30f, Frame);
+            RectangleF s = new RectangleF(body.X + 10f, body.Y + 10f, body.Width - 20f, body.Height - 20f);
+            Round(s.X, s.Y, s.Width, s.Height, 22f, Bg);
+            Round(body.X + body.Width / 2f - 40f, body.Y + 16f, 80f, 18f, 9f, Frame); // dynamic island
+            DrawScreen(menu, home, s, false);
+        }
+
+        private static void DrawScreen(NativeMenu menu, Home home, RectangleF s, bool wide)
+        {
+            // status bar
             TimeSpan t = World.CurrentTimeOfDay;
-            Label(s.X + 8f, s.Y + 2f, 0.28f, string.Format("{0:00}:{1:00}", t.Hours, t.Minutes), Muted, Alignment.Left);
-            Label(s.X + s.Width - 8f, s.Y + 2f, 0.28f, deviceName, Muted, Alignment.Right);
+            float top = s.Y + (wide ? 6f : 12f);
+            Label(s.X + (wide ? 14f : 22f), top, 0.3f, string.Format("{0:00}:{1:00}", t.Hours, t.Minutes), Ink, Alignment.Left);
+            Label(s.X + s.Width - (wide ? 14f : 22f), top, 0.3f, "100 %", Ink, Alignment.Right);
+            float y = s.Y + (wide ? 30f : 40f);
 
-            // app header: the Empire, then the page
-            float y = s.Y + 22f;
-            Box(s.X, y, s.Width, 46f, Accent);
-            Label(s.X + 10f, y + 2f, 0.32f, "L'EMPIRE", Color.FromArgb(220, 255, 255, 255), Alignment.Left);
-            Label(s.X + 10f, y + 18f, wide ? 0.5f : 0.42f, menu.Name ?? "", Color.White, Alignment.Left);
-            y += 52f;
+            if (home != null) DrawHome(menu, home, s, y, wide);
+            else DrawList(menu, s, y, wide);
 
-            // description area at the bottom, hint line under it
-            float footerH = 18f, descH = wide ? 62f : 74f;
-            float listBottom = s.Y + s.Height - footerH - descH - 4f;
+            // home indicator
+            Round(s.X + s.Width / 2f - 50f, s.Y + s.Height - 10f, 100f, 4f, 2f, Color.FromArgb(255, 40, 40, 44));
+        }
 
-            var items = menu.Items;
-            int count = items.Count;
-            int sel = menu.SelectedIndex;
-            int fit = System.Math.Max(1, (int)((listBottom - y) / (rowH + 2f)));
-            int first = 0;
-            if (count > fit) first = System.Math.Min(System.Math.Max(0, sel - fit / 2), count - fit);
-
-            if (count == 0) Label(s.X + 10f, y + 6f, 0.36f, "Rien ici pour l'instant.", Muted, Alignment.Left);
-            for (int i = first; i < count && i < first + fit; i++)
+        private static void DrawHome(NativeMenu menu, Home home, RectangleF s, float y, bool wide)
+        {
+            float pad = wide ? 26f : 16f;
+            Color accent = Accent(home.theme);
+            Label(s.X + pad, y, wide ? 0.62f : 0.52f, Clean(home.title), Ink, Alignment.Left);
+            y += wide ? 32f : 28f;
+            Label(s.X + pad, y, 0.3f, Clean(home.subtitle), accent, Alignment.Left);
+            y += 20f;
+            if (!string.IsNullOrEmpty(home.info))
             {
+                Label(s.X + pad, y, 0.28f, Clean(home.info), Grey, Alignment.Left, s.Width - pad * 2);
+                y += wide ? 22f : 34f;
+            }
+            y += 8f;
+
+            int cols = Columns(openedOn);
+            float cell = (s.Width - pad * 2) / cols;
+            float icon = wide ? 64f : 54f;
+            float rowH = icon + (wide ? 44f : 42f);
+            var items = menu.Items;
+            int sel = menu.SelectedIndex;
+            float bottom = s.Y + s.Height - (wide ? 70f : 80f);
+            int rowsFit = System.Math.Max(1, (int)((bottom - y) / rowH));
+            int selRow = sel / cols;
+            int firstRow = System.Math.Max(0, selRow - rowsFit + 1);
+
+            for (int i = firstRow * cols; i < items.Count && i < (firstRow + rowsFit) * cols; i++)
+            {
+                int r = i / cols - firstRow, c = i % cols;
+                float cx = s.X + pad + cell * c + cell / 2f;
+                float iy = y + r * rowH;
                 NativeItem it = items[i];
                 bool selected = i == sel;
-                Box(s.X + 6f, y, s.Width - 12f, rowH, selected ? AccentDim : Row);
-                if (selected) Box(s.X + 6f, y, 4f, rowH, Accent);
-                Color c = it.Enabled ? Text : Muted;
-                float ty = y + rowH / 2f - (wide ? 11f : 10f);
-                Label(s.X + 16f, ty, wide ? 0.38f : 0.34f, Short(Clean(it.Title), wide ? 60 : 26), c, Alignment.Left);
+                if (selected) Round(cx - icon / 2f - 5f, iy - 5f, icon + 10f, icon + 10f, 18f, Color.FromArgb(90, accent.R, accent.G, accent.B));
+                Color tile = it.Enabled ? TileColor(it.Title, accent) : Color.FromArgb(255, 190, 190, 196);
+                Round(cx - icon / 2f, iy, icon, icon, 15f, tile);
+                Label(cx, iy + icon / 2f - 14f, wide ? 0.5f : 0.45f, Glyph(it.Title), Color.White, Alignment.Center);
+                Label(cx, iy + icon + 4f, wide ? 0.3f : 0.27f, Short(Clean(it.Title), wide ? 18 : 12), Ink, Alignment.Center);
                 string right = RightText(it);
-                if (right.Length > 0) Label(s.X + s.Width - 14f, ty, wide ? 0.36f : 0.32f, Short(Clean(right), wide ? 30 : 12), selected ? Text : Muted, Alignment.Right);
-                y += rowH + 2f;
+                if (right.Length > 0 && right != ">") Label(cx, iy + icon + 20f, 0.24f, Short(Clean(right), wide ? 20 : 13), Grey, Alignment.Center);
             }
-            if (count > fit) Label(s.X + s.Width - 10f, listBottom - 2f, 0.26f, (sel + 1) + " / " + count, Muted, Alignment.Right);
 
-            // description of the selected line
-            if (sel >= 0 && sel < count)
-            {
-                string d = Clean(items[sel].Description);
-                if (d.Length > 0)
-                {
-                    float dy = s.Y + s.Height - footerH - descH;
-                    Box(s.X + 6f, dy, s.Width - 12f, descH - 2f, Color.FromArgb(255, 24, 26, 31));
-                    Label(s.X + 12f, dy + 4f, 0.3f, d, Muted, Alignment.Left, s.Width - 24f);
-                }
-            }
-            Label(s.X + s.Width / 2f, s.Y + s.Height - footerH + 1f, 0.26f, "Haut/Bas choisir  ·  Entrée valider  ·  Retour", Muted, Alignment.Center);
+            DrawDescription(menu, s, wide);
         }
+
+        private static void DrawList(NativeMenu menu, RectangleF s, float y, bool wide)
+        {
+            float pad = wide ? 22f : 12f;
+            Color accent = Accent(theme);
+            Label(s.X + pad, y, 0.3f, "‹ Retour", accent, Alignment.Left);
+            y += 20f;
+            Label(s.X + pad, y, wide ? 0.55f : 0.48f, Short(Clean(menu.Name), wide ? 34 : 18), Ink, Alignment.Left);
+            y += wide ? 34f : 30f;
+
+            float rowH = wide ? 34f : 36f;
+            float bottom = s.Y + s.Height - (wide ? 70f : 84f);
+            var items = menu.Items;
+            int count = items.Count, sel = menu.SelectedIndex;
+            int fit = System.Math.Max(1, (int)((bottom - y) / rowH));
+            int first = count > fit ? System.Math.Min(System.Math.Max(0, sel - fit / 2), count - fit) : 0;
+            int shown = System.Math.Min(fit, count - first);
+
+            // one rounded card holding the rows, iOS settings style
+            if (shown > 0) Round(s.X + pad, y, s.Width - pad * 2, rowH * shown, 12f, Card);
+            else Label(s.X + pad, y + 6f, 0.34f, "Rien ici pour l'instant.", Grey, Alignment.Left);
+            for (int k = 0; k < shown; k++)
+            {
+                int i = first + k;
+                NativeItem it = items[i];
+                float ry = y + k * rowH;
+                bool selected = i == sel;
+                if (selected) Round(s.X + pad + 3f, ry + 3f, s.Width - pad * 2 - 6f, rowH - 6f, 9f, Color.FromArgb(40, accent.R, accent.G, accent.B));
+                if (k > 0) Box(s.X + pad + 14f, ry, s.Width - pad * 2 - 14f, 1f, Sep);
+                Color c = it.Enabled ? Ink : Grey;
+                float ty = ry + rowH / 2f - 11f;
+                Label(s.X + pad + 14f, ty, wide ? 0.36f : 0.32f, Short(Clean(it.Title), wide ? 44 : 20), c, Alignment.Left);
+                string right = RightText(it);
+                if (right.Length > 0) Label(s.X + s.Width - pad - 14f, ty, wide ? 0.34f : 0.3f, Short(Clean(right), wide ? 24 : 11), right == ">" ? Grey : (selected ? accent : Grey), Alignment.Right);
+            }
+            if (count > fit) Label(s.X + s.Width - pad, bottom + 2f, 0.24f, (sel + 1) + " / " + count, Grey, Alignment.Right);
+
+            DrawDescription(menu, s, wide);
+        }
+
+        private static void DrawDescription(NativeMenu menu, RectangleF s, bool wide)
+        {
+            int sel = menu.SelectedIndex;
+            if (sel < 0 || sel >= menu.Items.Count) return;
+            string d = Clean(menu.Items[sel].Description);
+            if (d.Length == 0) return;
+            float h = wide ? 50f : 64f;
+            float y = s.Y + s.Height - h - 16f;
+            float pad = wide ? 22f : 12f;
+            Round(s.X + pad, y, s.Width - pad * 2, h, 12f, Card);
+            Label(s.X + pad + 12f, y + 6f, 0.27f, d, Grey, Alignment.Left, s.Width - pad * 2 - 24f);
+        }
+
+        #endregion
+
+        #region tiles
+
+        /// <summary>a colour per kind of app, like the icons of a home screen</summary>
+        private static Color TileColor(string title, Color fallback)
+        {
+            string k = (Clean(title) ?? "").ToLowerInvariant();
+            if (k.Contains("stock") || k.Contains("sac")) return Color.FromArgb(255, 162, 132, 94);
+            if (k.Contains("arme") || k.Contains("armur")) return Color.FromArgb(255, 72, 72, 78);
+            if (k.Contains("équip") || k.Contains("renfort")) return Color.FromArgb(255, 88, 86, 214);
+            if (k.Contains("amélior") || k.Contains("réglage")) return Color.FromArgb(255, 142, 142, 147);
+            if (k.Contains("blanch") || k.Contains("écouler") || k.Contains("dealer")) return Color.FromArgb(255, 52, 199, 89);
+            if (k.Contains("récolt") || k.Contains("labo") || k.Contains("production")) return Color.FromArgb(255, 255, 149, 0);
+            if (k.Contains("territ") || k.Contains("planque")) return Color.FromArgb(255, 48, 176, 92);
+            if (k.Contains("rivau") || k.Contains("mission")) return Color.FromArgb(255, 255, 59, 48);
+            if (k.Contains("journal") || k.Contains("rue")) return Color.FromArgb(255, 255, 204, 0);
+            if (k.Contains("garage")) return Color.FromArgb(255, 0, 122, 255);
+            if (k.Contains("équipe") || k.Contains("gang")) return Color.FromArgb(255, 90, 200, 250);
+            return fallback;
+        }
+
+        /// <summary>the letters drawn on a tile (no image files: two letters of the app's name)</summary>
+        private static string Glyph(string title)
+        {
+            string t = Clean(title).Trim();
+            if (t.Length == 0) return "•";
+            string[] w = t.Split(new[] { ' ', '\'', '-' }, StringSplitOptions.RemoveEmptyEntries);
+            if (w.Length >= 2 && w[1].Length > 2) return (w[0].Substring(0, 1) + w[1].Substring(0, 1)).ToUpperInvariant();
+            return t.Substring(0, System.Math.Min(2, t.Length)).ToUpperInvariant().Substring(0, 1) + (t.Length > 1 ? t.Substring(1, 1).ToLowerInvariant() : "");
+        }
+
+        #endregion
+
+        #region drawing helpers
 
         /// <summary>what LemonUI shows on the right of a line: its value, a checkbox, a list choice or a sub-page arrow</summary>
         private static string RightText(NativeItem it)
         {
             if (it is NativeCheckboxItem) return ((NativeCheckboxItem)it).Checked ? "Oui" : "Non";
-            if (it is NativeSubmenuItem) return ">";
+            if (it is NativeSubmenuItem) return string.IsNullOrEmpty(it.AltTitle) ? ">" : it.AltTitle;
             var prop = it.GetType().GetProperty("SelectedItem");
             if (prop != null)
             {
                 object v = prop.GetValue(it, null);
-                return v != null ? "< " + v + " >" : "";
+                return v != null ? "‹ " + v + " ›" : "";
             }
             return it.AltTitle ?? "";
         }
@@ -151,7 +325,7 @@ namespace GTA.GangAndTurfMod
                 if (s[i] == '~')
                 {
                     int j = s.IndexOf('~', i + 1);
-                    if (j > i && j - i <= 12) { i = j; continue; }
+                    if (j > i && j - i <= 12) { if (s.Substring(i, j - i + 1) == "~n~") sb.Append(' '); i = j; continue; }
                 }
                 sb.Append(s[i]);
             }
@@ -168,6 +342,22 @@ namespace GTA.GangAndTurfMod
             new ContainerElement(new PointF(x, y), new SizeF(w, h), c).Draw();
         }
 
+        /// <summary>a rectangle with rounded-looking corners (three stepped insets per corner)</summary>
+        private static void Round(float x, float y, float w, float h, float r, Color c)
+        {
+            r = System.Math.Min(r, System.Math.Min(w, h) / 2f);
+            if (r < 2f) { Box(x, y, w, h, c); return; }
+            Box(x, y + r, w, h - 2f * r, c);
+            float[] inset = { 0.71f, 0.29f, 0.08f };   // x inset of each step, as a share of the radius (quarter circle)
+            float step = r / 3f;
+            for (int k = 0; k < 3; k++)
+            {
+                float ins = inset[k] * r;
+                Box(x + ins, y + k * step, w - 2f * ins, step + 0.5f, c);
+                Box(x + ins, y + h - (k + 1) * step, w - 2f * ins, step + 0.5f, c);
+            }
+        }
+
         private static void Label(float x, float y, float scale, string text, Color c, Alignment a, float wrap = 0f)
         {
             var e = new TextElement(text, new PointF(x, y), scale, c, GTA.UI.Font.ChaletLondon, a, false, false);
@@ -175,7 +365,12 @@ namespace GTA.GangAndTurfMod
             e.Draw();
         }
 
+        #endregion
+
         #region Franklin using the device
+
+        private const string TabletDict = "amb@code_human_in_bus_passenger_idles@female@tablet@base";
+        private const string TabletAnim = "base";
 
         private static void StartDeviceAnim(Ped p, Device d)
         {
@@ -183,20 +378,50 @@ namespace GTA.GangAndTurfMod
             if (d == Device.phone)
             {
                 Function.Call(Hash.TASK_USE_MOBILE_PHONE, p.Handle, true, 0);
+                return;
             }
-            else
+
+            // the place's tablet, held in both hands
+            Model m = new Model("prop_cs_tablet");
+            if (m.IsInCdImage && m.Request(1000))
             {
-                // at the desk: typing on the machine of the hideout (no object added)
-                p.Task.ClearAll();
-                Function.Call(Hash.TASK_START_SCENARIO_IN_PLACE, p.Handle, "PROP_HUMAN_ATM", 0, true);
+                tablet = World.CreateProp(m, p.Position + new Vector3(0, 0, 0.5f), false, false);
+                m.MarkAsNoLongerNeeded();
+                if (tablet != null)
+                {
+                    int bone = Function.Call<int>(Hash.GET_PED_BONE_INDEX, p.Handle, 60309); // left hand
+                    Function.Call(Hash.ATTACH_ENTITY_TO_ENTITY, tablet.Handle, p.Handle, bone, 0.03f, 0.002f, -0.0f, 10.0f, 160.0f, 0.0f, true, false, false, false, 2, true);
+                }
             }
+            PlayTabletAnim(p);
         }
 
+        private static void PlayTabletAnim(Ped p)
+        {
+            Function.Call(Hash.REQUEST_ANIM_DICT, TabletDict);
+            if (!Function.Call<bool>(Hash.HAS_ANIM_DICT_LOADED, TabletDict)) return;
+            // flags 49 = loop + upper body + keep control of the legs
+            Function.Call(Hash.TASK_PLAY_ANIM, p.Handle, TabletDict, TabletAnim, 3.0f, -3.0f, -1, 49, 0f, false, false, false);
+        }
+
+        /// <summary>everything closed: Franklin puts the device away and gets his hands back (nothing may keep him stuck)</summary>
         private static void StopDeviceAnim(Ped p)
         {
+            if (tablet != null)
+            {
+                if (tablet.Exists()) { tablet.Detach(); tablet.Delete(); }
+                tablet = null;
+            }
             if (p == null || !p.Exists() || p.IsDead) return;
-            if (openedOn == Device.phone) Function.Call(Hash.TASK_USE_MOBILE_PHONE, p.Handle, false, 0);
-            else p.Task.ClearAll();
+            if (openedOn == Device.phone)
+            {
+                Function.Call(Hash.TASK_USE_MOBILE_PHONE, p.Handle, false, 0);
+                return;
+            }
+            Function.Call(Hash.STOP_ANIM_TASK, p.Handle, TabletDict, TabletAnim, 3.0f);
+            Function.Call(Hash.CLEAR_PED_SECONDARY_TASK, p.Handle);
+            Function.Call(Hash.CLEAR_PED_TASKS, p.Handle);
+            Function.Call(Hash.REMOVE_ANIM_DICT, TabletDict);
         }
 
         #endregion

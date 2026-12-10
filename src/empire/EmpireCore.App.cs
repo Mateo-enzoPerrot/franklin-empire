@@ -14,7 +14,7 @@ namespace GTA.GangAndTurfMod
     public partial class EmpireCore
     {
         private const string PHONE_REQUEST_KEY = "FranklinEmpire.OpenApp";
-        private NativeMenu appMenu, garageMenu, streetMenu;
+        private NativeMenu appMenu, garageMenu, streetMenu, gangInfoMenu, labsMenu, missionsMenu, dealersMenu, backupMenu, settingsMenu;
         private long lastPhoneRequest = 0;
         private int nextPhoneCheck = 0, appOpenAt = 0;
 
@@ -62,7 +62,13 @@ namespace GTA.GangAndTurfMod
         {
             appMenu = NewMenu("iFruit · Empire");
             garageMenu = NewMenu("Garage du gang");
-            streetMenu = NewMenu("Dans la rue");
+            streetMenu = NewMenu("La rue");
+            gangInfoMenu = NewMenu("Mon gang");
+            labsMenu = NewMenu("Mes labos");
+            missionsMenu = NewMenu("Missions");
+            dealersMenu = NewMenu("Dealers");
+            backupMenu = NewMenu("Renforts");
+            settingsMenu = NewMenu("Réglages");
         }
 
         /// <summary>checks whether the phone module asked to open the app (shared AppDomain value, or the flag file)</summary>
@@ -123,26 +129,117 @@ namespace GTA.GangAndTurfMod
             Function.Call(Hash.PLAY_SOUND_FRONTEND, -1, "Menu_Accept", "Phone_SoundSet_Default", false);
         }
 
+        /// <summary>
+        /// the Empire app on Franklin's phone: everything is run from here (gang, territories, rivals, hideouts, labs, missions,
+        /// dealers, backup, garage, bag, news, journal, settings). Each tile of the home screen opens its page.
+        /// </summary>
         private void RefreshAppMenu()
         {
             Gang pg = GangManager.instance.PlayerGang;
+            RefreshMainMenu(); // fills the territories, rivals, hideouts and journal pages
             List<TurfZone> mine = ZoneManager.instance.GetZonesControlledByGang(pg.name);
             int income = 0;
             foreach (TurfZone z in mine) income += GangCalculations.CalculateRewardForZone(z, mine.Count);
-            int known = 0;
-            foreach (HideoutDef h in HideoutManager.instance.Map.hideouts) if (HideoutManager.instance.IsKnown(h)) known++;
             int wars = GangWarManager.instance.GetAllCurrentWarsInvolvingGang(pg).Count;
 
-            appMenu.Name = pg.name + " · " + EmpireArmy.Current(pg) + " hommes";
+            appMenu.Name = pg.name;
             appMenu.Clear();
+            EmpireScreen.SetHome(appMenu, "Empire", pg.name + " · " + EmpireArmy.Current(pg) + " hommes",
+                mine.Count + " carrés · $" + income + " par collecte · sale " + EmpireMoney.Describe() + (wars > 0 ? " · " + wars + " guerre(s)" : ""), EmpireScreen.Theme.phone);
 
-            // status
-            appMenu.Add(new NativeItem("Territoires", "Carrés tenus par ton gang.") { AltTitle = mine.Count + " carrés" });
-            appMenu.Add(new NativeItem("Effectif", "Hommes disponibles. Les morts au combat sont perdus ; le gang recrute petit à petit.") { AltTitle = EmpireArmy.Describe(pg) });
-            appMenu.Add(new NativeItem("Argent sale", "À blanchir au QG (menu du bureau) avant de pouvoir le dépenser.") { AltTitle = EmpireMoney.Describe() });
-            appMenu.Add(new NativeItem("Revenu par collecte", "Ce que tes carrés rapportent à chaque collecte.") { AltTitle = "$" + income });
-            appMenu.Add(new NativeItem("Planques connues", "Les tiennes et celles que tu as repérées.") { AltTitle = known.ToString() });
-            appMenu.Add(new NativeItem("Guerres en cours", "Combats impliquant ton gang en ce moment.") { AltTitle = wars > 0 ? "~r~" + wars : "aucune" });
+            // my gang
+            gangInfoMenu.Clear();
+            gangInfoMenu.Add(new NativeItem("Territoires", "Carrés tenus par ton gang.") { AltTitle = mine.Count + " carrés" });
+            gangInfoMenu.Add(new NativeItem("Revenu par collecte", "Ce que tes carrés rapportent à chaque collecte.") { AltTitle = "$" + income });
+            gangInfoMenu.Add(new NativeItem("Argent sale", "À blanchir au QG avant de pouvoir le dépenser.") { AltTitle = EmpireMoney.Describe() });
+            gangInfoMenu.Add(new NativeItem("Effectif", "Hommes disponibles. Les morts au combat sont perdus ; le gang recrute petit à petit.") { AltTitle = EmpireArmy.Describe(pg) });
+            gangInfoMenu.Add(new NativeItem("Membres", "Niveau de tes hommes.") { AltTitle = "Santé " + pg.memberHealth + " · Armure " + pg.memberArmor });
+            gangInfoMenu.Add(new NativeItem("Bilan", "Quartiers défendus / perdus.") { AltTitle = Data.zonesDefended + " / " + (Data.zonesLostInFight + Data.zonesLostToAbandon) });
+            gangInfoMenu.Add(new NativeItem("Guerres en cours", "Combats impliquant ton gang en ce moment.") { AltTitle = wars > 0 ? wars.ToString() : "aucune" });
+            var manage = new NativeItem("Améliorer le gang", "Santé, armure, précision, armes et voitures du gang (menu détaillé du mod).");
+            manage.Activated += (s, e) => { appMenu.Visible = false; gangInfoMenu.Visible = false; MenuScript.instance.OpenGangMenu(); };
+            gangInfoMenu.Add(manage);
+            var zone = new NativeItem("Quartier actuel", "Infos sur le quartier où tu te trouves, et prise de contrôle.");
+            zone.Activated += (s, e) => { appMenu.Visible = false; gangInfoMenu.Visible = false; MenuScript.instance.OpenZoneMenu(); };
+            gangInfoMenu.Add(zone);
+            appMenu.AddSubMenu(gangInfoMenu).Title = "Mon gang";
+
+            appMenu.AddSubMenu(zonesMenu).Title = "Territoires";
+            appMenu.Items[appMenu.Items.Count - 1].AltTitle = mine.Count.ToString();
+            appMenu.AddSubMenu(rivalsMenu).Title = "Rivaux";
+            appMenu.AddSubMenu(hideoutsMenu).Title = "Planques";
+
+            // labs
+            labsMenu.Clear();
+            List<HideoutDef> myLabs = EmpireLabs.LabsOf(pg);
+            foreach (HideoutDef lab in myLabs)
+            {
+                HideoutDef l = lab;
+                PlayerHideoutState st = Data.GetPlayerHideout(l.id);
+                if (!string.IsNullOrEmpty(st.labDrug)) EmpireDrugs.UpdateLab(l, st);
+                string what = !string.IsNullOrEmpty(st.labDrug) ? Items.Get(st.labDrug).label : Items.Get(string.IsNullOrEmpty(l.drug) ? "meth" : l.drug).label;
+                var it = new NativeItem(l.building, what + " · " + l.zoneName + ". La récolte se fait sur place, sur la tablette du labo. Entrée : GPS.") { AltTitle = st.labStock + " doses" };
+                it.Activated += (s, e) => { World.WaypointPosition = HideoutManager.instance.GpsTarget(l); GTA.UI.Screen.ShowSubtitle("GPS : ~y~" + l.building); };
+                labsMenu.Add(it);
+            }
+            if (myLabs.Count == 0) labsMenu.Add(new NativeItem("Aucun labo", "Prends un labo ennemi ou abandonné : vide-le, puis prends-le sur place."));
+            appMenu.AddSubMenu(labsMenu).Title = "Labos";
+            appMenu.Items[appMenu.Items.Count - 1].AltTitle = myLabs.Count.ToString();
+
+            // missions offered by Lamar
+            missionsMenu.Clear();
+            var mission = EmpireMissions.Current;
+            if (mission != null && !mission.active)
+            {
+                var accept = new NativeItem("Accepter : " + mission.target.building,
+                    "Descente chez les " + mission.gang.name + " (" + mission.target.zoneName + "). Nettoie les lieux, vide-les ou prends le labo. Prime $" + mission.reward + ", 15 min.") { AltTitle = "$" + mission.reward };
+                accept.Activated += (s, e) => { EmpireMissions.Accept(); missionsMenu.Visible = false; };
+                missionsMenu.Add(accept);
+                var decline = new NativeItem("Refuser la mission");
+                decline.Activated += (s, e) => { EmpireMissions.Decline(); RefreshAppMenu(); };
+                missionsMenu.Add(decline);
+            }
+            else if (mission != null && mission.active)
+            {
+                var gps = new NativeItem("GPS : " + mission.target.building, "Mission en cours. Entrée : GPS vers la cible.") { AltTitle = "$" + mission.reward };
+                gps.Activated += (s, e) => { World.WaypointPosition = HideoutManager.instance.GpsTarget(mission.target); };
+                missionsMenu.Add(gps);
+                var quit = new NativeItem("Abandonner la mission");
+                quit.Activated += (s, e) => { EmpireMissions.Abandon(); RefreshAppMenu(); };
+                missionsMenu.Add(quit);
+            }
+            else missionsMenu.Add(new NativeItem("Aucune mission", "Lamar te proposera des descentes sur des labos ou des planques. Garde ton téléphone."));
+            appMenu.AddSubMenu(missionsMenu).Title = "Missions";
+            if (mission != null) appMenu.Items[appMenu.Items.Count - 1].AltTitle = mission.active ? "en cours" : "1 offre";
+
+            // drug trade
+            dealersMenu.Clear();
+            var deal = new NativeItem("Envoyer des dealers ici", "Tes dealers vendent dans le carré où tu te trouves : argent + influence. À 100 %, le carré est à toi. Il faut 5 doses dans ton sac et 2 hommes.");
+            deal.Activated += (s, e) => { string msg; EmpireDrugs.StartPlayerOp(out msg); GTA.UI.Screen.ShowSubtitle(msg, 5000); RefreshAppMenu(); };
+            dealersMenu.Add(deal);
+            foreach (DealerOp op in Data.dealerOps)
+            {
+                bool ours = op.gang == pg.name;
+                dealersMenu.Add(new NativeItem((ours ? "Mes dealers à " : "Dealers des " + op.gang + " à ") + op.cell,
+                    ours ? Items.Get(op.drug).label + " : " + op.stock + " restant(s), " + op.men + " hommes." : "Ils grignotent ton carré. Va les chasser (icône sur la carte).")
+                { AltTitle = op.influence + " %" });
+            }
+            appMenu.AddSubMenu(dealersMenu).Title = "Dealers";
+
+            // backup
+            backupMenu.Clear();
+            var car = new NativeItem("Envoyer une voiture", "Des membres arrivent dans un véhicule du garage du gang.") { AltTitle = "$" + ModOptions.instance.costToCallBackupCar };
+            car.Activated += (s, e) => { backupMenu.Visible = false; GangManager.instance.CallCarBackup(); };
+            backupMenu.Add(car);
+            var para = new NativeItem("Renfort parachuté", "Un membre saute en parachute près de toi.") { AltTitle = "$" + ModOptions.instance.costToCallParachutingMember };
+            para.Activated += (s, e) => { backupMenu.Visible = false; GangManager.instance.CallParachutingBackup(); };
+            backupMenu.Add(para);
+            appMenu.AddSubMenu(backupMenu).Title = "Renforts";
+
+            RefreshGarageMenu();
+            appMenu.AddSubMenu(garageMenu).Title = "Garage";
+            RefreshBagMenu();
+            appMenu.AddSubMenu(bagMenu).Title = "Sac";
 
             // what's happening in the city
             streetMenu.Clear();
@@ -152,78 +249,28 @@ namespace GTA.GangAndTurfMod
                 streetMenu.Add(new NativeItem(r.Length > 60 ? r.Substring(0, 57) + "…" : r, r));
             }
             if (Data.rumours.Count == 0) streetMenu.Add(new NativeItem("Rien pour l'instant", "Lamar te prévient dès qu'il se passe quelque chose."));
-            appMenu.AddSubMenu(streetMenu).Title = "Dans la rue";
+            appMenu.AddSubMenu(streetMenu).Title = "La rue";
+            appMenu.AddSubMenu(journalMenu).Title = "Journal";
 
-            // map
+            // settings
+            settingsMenu.Clear();
             bool shown = ZoneManager.instance.curBlipDisplay == ZoneManager.ZoneBlipDisplay.allZones;
             var map = new NativeCheckboxItem("Carte des territoires", "Les carrés de chaque gang, dans sa couleur, sur la carte et la mini-carte.", shown);
             map.CheckboxChanged += (s, e) => ZoneManager.instance.ChangeBlipDisplay(map.Checked ? ZoneManager.ZoneBlipDisplay.allZones : ZoneManager.ZoneBlipDisplay.none);
-            appMenu.Add(map);
-
-            // backup (existing mod features)
-            var car = new NativeItem("Envoyer une voiture", "Des membres arrivent dans un véhicule du garage du gang. $" + ModOptions.instance.costToCallBackupCar);
-            car.Activated += (s, e) => { appMenu.Visible = false; GangManager.instance.CallCarBackup(); };
-            appMenu.Add(car);
-            var para = new NativeItem("Renfort parachuté", "Un membre saute en parachute près de toi. $" + ModOptions.instance.costToCallParachutingMember);
-            para.Activated += (s, e) => { appMenu.Visible = false; GangManager.instance.CallParachutingBackup(); };
-            appMenu.Add(para);
-
-            // missions offered by Lamar
-            var mission = EmpireMissions.Current;
-            if (mission != null && !mission.active)
-            {
-                var accept = new NativeItem("~y~Mission : " + mission.target.building,
-                    "Descente organisée chez les " + mission.gang.name + " (" + mission.target.zoneName + "). Nettoie les lieux, vide-les ou prends le labo. Prime $" + mission.reward + ", 15 min.")
-                { AltTitle = "Accepter" };
-                accept.Activated += (s, e) => { EmpireMissions.Accept(); appMenu.Visible = false; };
-                appMenu.Add(accept);
-                var decline = new NativeItem("   Refuser la mission");
-                decline.Activated += (s, e) => { EmpireMissions.Decline(); RefreshAppMenu(); };
-                appMenu.Add(decline);
-            }
-            else if (mission != null && mission.active)
-            {
-                var gps = new NativeItem("~y~Mission en cours : " + mission.target.building, "Entrée : GPS vers la cible.") { AltTitle = "$" + mission.reward };
-                gps.Activated += (s, e) => { World.WaypointPosition = HideoutManager.instance.GpsTarget(mission.target); };
-                appMenu.Add(gps);
-                var quit = new NativeItem("   Abandonner la mission");
-                quit.Activated += (s, e) => { EmpireMissions.Abandon(); RefreshAppMenu(); };
-                appMenu.Add(quit);
-            }
-            else
-            {
-                appMenu.Add(new NativeItem("Missions", "Lamar te proposera des descentes sur des labos ou des planques. Garde ton téléphone.") { AltTitle = "aucune" });
-            }
-
-            int myLabs = EmpireLabs.LabsOf(pg).Count;
-            appMenu.Add(new NativeItem("Labos", "Tes labos de campagne (pris aux autres gangs). Récolte depuis leur bureau.") { AltTitle = myLabs.ToString() });
-
-            // drug trade
-            var deal = new NativeItem("Envoyer des dealers ici", "Tes dealers vendent dans le carré où tu te trouves : argent + influence. À 100 %, le carré est à toi. Il faut 5 doses dans ton sac et 2 hommes. Le propriétaire peut les repérer.");
-            deal.Activated += (s, e) => { string msg; EmpireDrugs.StartPlayerOp(out msg); GTA.UI.Screen.ShowSubtitle(msg, 5000); RefreshAppMenu(); };
-            appMenu.Add(deal);
-            foreach (DealerOp op in Data.dealerOps)
-            {
-                bool ours = op.gang == pg.name;
-                appMenu.Add(new NativeItem((ours ? "   Dealers à " : "   ~r~Dealers des " + op.gang + "~s~ à ") + op.cell,
-                    ours ? Items.Get(op.drug).label + " : " + op.stock + " restant(s), " + op.men + " hommes." : "Ils grignotent ton carré. Va les chasser (icône sur la carte).")
-                { AltTitle = op.influence + " %" });
-            }
-
-            // garage
-            RefreshGarageMenu();
-            appMenu.AddSubMenu(garageMenu).Title = "Garage du gang";
-
-            RefreshBagMenu();
-            appMenu.AddSubMenu(bagMenu).Title = "Mon sac";
-
-            var audit = new NativeItem("~y~Test : vérifier tous les lieux", "Franklin fait le tour des planques et labos (environ 2 minutes, ne touche à rien). Le rapport est écrit dans gangModData\\Audit_lieux.txt.");
-            audit.Activated += (s, e) => { appMenu.Visible = false; PlaceAudit.Start(); };
-            appMenu.Add(audit);
-
-            var full = new NativeItem("Gestion complète", "Le menu complet de l'Empire (touche " + ModOptions.instance.openGangMenuKey + ").");
-            full.Activated += (s, e) => { appMenu.Visible = false; RefreshMainMenu(); mainMenu.Visible = true; };
-            appMenu.Add(full);
+            settingsMenu.Add(map);
+            var timerChoices = new[] { "2 min", "3 min", "5 min" };
+            int[] timerValues = { 120, 180, 300 };
+            var timerItem = new NativeListItem<string>("Délai pour défendre", "Temps pour rejoindre un quartier attaqué avant de le perdre.", timerChoices);
+            timerItem.SelectedIndex = System.Math.Max(0, Array.IndexOf(timerValues, Data.defenseTimerSeconds));
+            timerItem.ItemChanged += (s, e) => { Data.defenseTimerSeconds = timerValues[timerItem.SelectedIndex]; MarkDirty(); };
+            settingsMenu.Add(timerItem);
+            var audit = new NativeItem("Test : vérifier tous les lieux", "Franklin fait le tour des planques et labos (ne touche à rien). Le rapport est écrit dans gangModData\\Audit_lieux.txt.");
+            audit.Activated += (s, e) => { settingsMenu.Visible = false; PlaceAudit.Start(); };
+            settingsMenu.Add(audit);
+            var refound = new NativeItem("Refonder le gang", "Recommence la campagne : nouveau nom, nouveau style, nouveau quartier. Tous les territoires sont redistribués.");
+            refound.Activated += (s, e) => { settingsMenu.Visible = false; wizName = pg.name; BuildWizard(); wizardMenu.Visible = true; };
+            settingsMenu.Add(refound);
+            appMenu.AddSubMenu(settingsMenu).Title = "Réglages";
         }
 
         private void RefreshGarageMenu()

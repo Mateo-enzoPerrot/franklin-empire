@@ -124,6 +124,7 @@ namespace GTA.GangAndTurfMod
             if (!ModCore.doneStarting) return;
             if (!initialized) Init();
 
+            EmpireScreen.BeforeMenus();
             pool.Process();
             EmpireScreen.Draw();
             TickKeyboard();
@@ -395,8 +396,7 @@ namespace GTA.GangAndTurfMod
                 return;
             }
 
-            RefreshMainMenu();
-            mainMenu.Visible = true;
+            OpenApp(); // everything is run from the phone app now
         }
 
         private void BuildWizard()

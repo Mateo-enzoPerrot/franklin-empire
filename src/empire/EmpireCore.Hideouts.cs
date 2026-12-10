@@ -11,7 +11,7 @@ namespace GTA.GangAndTurfMod
     /// </summary>
     public partial class EmpireCore
     {
-        private NativeMenu bagMenu, phMenu, phStockMenu, phArmoryMenu;
+        private NativeMenu bagMenu, phMenu, phStockMenu, phArmoryMenu, phEquipMenu, phUpgradesMenu, labMenu, labUpgradesMenu;
         private HideoutVisit phVisit;
 
         private static readonly int[] StorageCost = { 0, 0, 15000, 40000 };
@@ -24,6 +24,10 @@ namespace GTA.GangAndTurfMod
             phMenu = NewMenu("Ma planque");
             phStockMenu = NewMenu("Stock de la planque");
             phArmoryMenu = NewMenu("Armurerie");
+            phEquipMenu = NewMenu("Équipement");
+            phUpgradesMenu = NewMenu("Améliorations");
+            labMenu = NewMenu("Mon labo");
+            labUpgradesMenu = NewMenu("Améliorations du labo");
         }
 
         #region bag
@@ -114,22 +118,26 @@ namespace GTA.GangAndTurfMod
             if (IsMenuOpen) return;
             phVisit = visit;
             RefreshPlayerHideoutMenu();
-            EmpireScreen.Mode = EmpireScreen.Device.desk; // the hideout's own machine, not the phone
-            phMenu.Visible = true;
+            EmpireScreen.Mode = EmpireScreen.Device.desk; // the place's own tablet, not the phone
+            (EmpireLabs.IsLab(visit.def) ? labMenu : phMenu).Visible = true;
         }
 
         private void RefreshPlayerHideoutMenu()
+        {
+            if (phVisit == null) return;
+            if (EmpireLabs.IsLab(phVisit.def)) RefreshLabMenu();
+            else RefreshHideoutHome();
+        }
+
+        /// <summary>a hideout: storage, armory, equipment, upgrades, crew, and the money business at the headquarters. No drugs are made here.</summary>
+        private void RefreshHideoutHome()
         {
             HideoutDef h = phVisit.def;
             PlayerHideoutState s = phVisit.playerState;
             phMenu.Name = h.building;
             phMenu.Clear();
-
-            phMenu.Add(new NativeItem("Stockage", "Place utilisée / capacité. Une arme compte pour 2.") { AltTitle = Used(s) + " / " + Capacity(h, s) });
-            phMenu.Add(new NativeItem("Niveaux", "Stockage · sécurité · équipement (max " + MaxLevel(h) + " ici).")
-            {
-                AltTitle = s.storageLevel + " · " + s.securityLevel + " · " + s.equipmentLevel
-            });
+            EmpireScreen.SetHome(phMenu, h.building, (h.isMain ? "Quartier général" : "Planque") + " · " + h.zoneName,
+                "Stockage " + Used(s) + "/" + Capacity(h, s) + " · Sécurité niv " + s.securityLevel + " · Équipement niv " + s.equipmentLevel, EmpireScreen.Theme.hideout);
 
             // stock
             phStockMenu.Clear();
@@ -147,10 +155,11 @@ namespace GTA.GangAndTurfMod
                 };
                 phStockMenu.Add(it);
             }
-            if (s.items.Count == 0) phStockMenu.Add(new NativeItem("Rien en stock"));
-            phMenu.AddSubMenu(phStockMenu).Title = "Consulter le stock";
+            if (s.items.Count == 0) phStockMenu.Add(new NativeItem("Rien en stock", "Dépose ton sac depuis l'accueil."));
+            phMenu.AddSubMenu(phStockMenu).Title = "Stock";
+            phMenu.Items[phMenu.Items.Count - 1].AltTitle = Used(s) + "/" + Capacity(h, s);
 
-            var deposit = new NativeItem("Déposer tout le sac", "Range drogue, marchandises, objets de valeur, gilets et trousses (dans la limite de la place).");
+            var deposit = new NativeItem("Déposer le sac", "Range drogue, marchandises, objets de valeur, gilets et trousses (dans la limite de la place).");
             deposit.Activated += (o, e) => DepositBag(h, s);
             phMenu.Add(deposit);
 
@@ -176,93 +185,42 @@ namespace GTA.GangAndTurfMod
                 phArmoryMenu.Add(it);
             }
             phMenu.AddSubMenu(phArmoryMenu).Title = "Armurerie";
+            phMenu.Items[phMenu.Items.Count - 1].AltTitle = s.weapons.Count + " armes";
 
             // equipment unlocked by upgrades
-            if (s.equipmentLevel >= 2)
+            phEquipMenu.Clear();
+            var ammo = new NativeItem("Munitions", s.equipmentLevel >= 2 ? "Gratuit, une fois par heure." : "Débloqué avec l'équipement niveau 2.") { Enabled = s.equipmentLevel >= 2 };
+            ammo.Activated += (o, e) =>
             {
-                var ammo = new NativeItem("Prendre des munitions", "Gratuit, une fois par heure.");
-                ammo.Activated += (o, e) =>
-                {
-                    if (DateTime.UtcNow.Ticks < s.nextFreeAmmoTicks) { GTA.UI.Screen.ShowSubtitle("Pas encore réapprovisionné."); return; }
-                    if (!HideoutContent.GiveAmmo(Game.Player.Character, 2)) { GTA.UI.Screen.ShowSubtitle("Sors une arme à feu d'abord."); return; }
-                    s.nextFreeAmmoTicks = DateTime.UtcNow.AddHours(1).Ticks;
-                    Data.Save();
-                    GTA.UI.Screen.ShowSubtitle("Armes rechargées.");
-                };
-                phMenu.Add(ammo);
-            }
-            if (s.equipmentLevel >= 3)
+                if (DateTime.UtcNow.Ticks < s.nextFreeAmmoTicks) { GTA.UI.Screen.ShowSubtitle("Pas encore réapprovisionné."); return; }
+                if (!HideoutContent.GiveAmmo(Game.Player.Character, 2)) { GTA.UI.Screen.ShowSubtitle("Sors une arme à feu d'abord."); return; }
+                s.nextFreeAmmoTicks = DateTime.UtcNow.AddHours(1).Ticks;
+                Data.Save();
+                GTA.UI.Screen.ShowSubtitle("Armes rechargées.");
+            };
+            phEquipMenu.Add(ammo);
+            var vest = new NativeItem("Gilet pare-balles", s.equipmentLevel >= 3 ? "Gratuit, une fois par heure." : "Débloqué avec l'équipement niveau 3.") { Enabled = s.equipmentLevel >= 3 };
+            vest.Activated += (o, e) =>
             {
-                var vest = new NativeItem("Prendre un gilet pare-balles", "Gratuit, une fois par heure.");
-                vest.Activated += (o, e) =>
-                {
-                    if (DateTime.UtcNow.Ticks < s.nextFreeVestTicks) { GTA.UI.Screen.ShowSubtitle("Pas encore réapprovisionné."); return; }
-                    Game.Player.Character.Armor = 100;
-                    s.nextFreeVestTicks = DateTime.UtcNow.AddHours(1).Ticks;
-                    Data.Save();
-                    GTA.UI.Screen.ShowSubtitle("Gilet enfilé.");
-                };
-                phMenu.Add(vest);
-            }
+                if (DateTime.UtcNow.Ticks < s.nextFreeVestTicks) { GTA.UI.Screen.ShowSubtitle("Pas encore réapprovisionné."); return; }
+                Game.Player.Character.Armor = 100;
+                s.nextFreeVestTicks = DateTime.UtcNow.AddHours(1).Ticks;
+                Data.Save();
+                GTA.UI.Screen.ShowSubtitle("Gilet enfilé.");
+            };
+            phEquipMenu.Add(vest);
+            phMenu.AddSubMenu(phEquipMenu).Title = "Équipement";
 
-            // drug lab
-            EmpireDrugs.UpdateLab(h, s);
-            if (string.IsNullOrEmpty(s.labDrug))
-            {
-                foreach (EmpireDrugs.LabType lab in EmpireDrugs.Labs)
-                {
-                    if (h.size == HideoutSize.small && !lab.smallOk) continue;
-                    EmpireDrugs.LabType l = lab;
-                    var install = new NativeItem("Installer : " + lab.label, "Produit du " + Items.Get(lab.drug).label.ToLower() + " en continu, même quand tu n'es pas là.") { AltTitle = "$" + lab.price };
-                    install.Activated += (o, e) =>
-                    {
-                        if (!MindControl.AddOrSubtractMoneyToProtagonist(-l.price, true)) { GTA.UI.Screen.ShowSubtitle("Il te faut $" + l.price + "."); return; }
-                        MindControl.AddOrSubtractMoneyToProtagonist(-l.price);
-                        s.labDrug = l.drug; s.labLevel = 1; s.labStock = 0; s.labProgress = 0; s.labLastTicks = DateTime.UtcNow.Ticks;
-                        Data.AddJournal(h.building + " : " + l.label + " installé.");
-                        Data.Save();
-                        Function.Call(Hash.PLAY_SOUND_FRONTEND, -1, "PROPERTY_PURCHASE", "HUD_AWARDS", false);
-                        RefreshPlayerHideoutMenu();
-                    };
-                    phMenu.Add(install);
-                }
-            }
-            else
-            {
-                ItemDef drug = Items.Get(s.labDrug);
-                var harvest = new NativeItem("Labo : récolter", drug.label + " · " + EmpireDrugs.LabRatePerHour(h, s) + " par heure (temps réel) · niveau " + s.labLevel) { AltTitle = s.labStock + " / " + EmpireDrugs.LabCapacity(s) };
-                harvest.Activated += (o, e) =>
-                {
-                    if (s.labStock <= 0) { GTA.UI.Screen.ShowSubtitle("Rien à récolter pour l'instant."); return; }
-                    int n = s.labStock;
-                    s.labStock = 0; // first, so it can't be taken twice
-                    Data.AddToBag(new ItemStack(s.labDrug, n));
-                    Data.Save();
-                    Function.Call(Hash.PLAY_SOUND_FRONTEND, -1, "PICK_UP", "HUD_FRONTEND_DEFAULT_SOUNDSET", false);
-                    GTA.UI.Screen.ShowSubtitle(drug.label + " x" + n + " dans ton sac.");
-                    RefreshPlayerHideoutMenu();
-                };
-                phMenu.Add(harvest);
-                if (s.labLevel < 3)
-                {
-                    int cost = s.labLevel == 1 ? 30000 : 70000;
-                    var up = new NativeItem("Labo : améliorer", "Double puis triple la production et la capacité.") { AltTitle = "niv " + (s.labLevel + 1) + " · $" + cost };
-                    up.Activated += (o, e) =>
-                    {
-                        if (!MindControl.AddOrSubtractMoneyToProtagonist(-cost, true)) { GTA.UI.Screen.ShowSubtitle("Il te faut $" + cost + "."); return; }
-                        MindControl.AddOrSubtractMoneyToProtagonist(-cost);
-                        EmpireDrugs.UpdateLab(h, s);
-                        s.labLevel++;
-                        Data.Save();
-                        RefreshPlayerHideoutMenu();
-                    };
-                    phMenu.Add(up);
-                }
-            }
+            // upgrades
+            phUpgradesMenu.Clear();
+            AddUpgrade(phUpgradesMenu, h, s, "Stockage", s.storageLevel, StorageCost, () => s.storageLevel++);
+            AddUpgrade(phUpgradesMenu, h, s, "Sécurité", s.securityLevel, SecurityCost, () => s.securityLevel++);
+            AddUpgrade(phUpgradesMenu, h, s, "Équipement", s.equipmentLevel, EquipmentCost, () => s.equipmentLevel++);
+            phMenu.AddSubMenu(phUpgradesMenu).Title = "Améliorations";
 
             if (h.isMain)
             {
-                var wash = new NativeItem("Blanchir l'argent sale", "Tout l'argent sale part au lavage. Il revient propre petit à petit (" + EmpireMoney.RatePerHour() + " $/h, temps réel), moins 25 %. Plus de stockage au QG = lavage plus rapide.")
+                var wash = new NativeItem("Blanchir", "Tout l'argent sale part au lavage. Il revient propre petit à petit (" + EmpireMoney.RatePerHour() + " $/h, temps réel), moins 25 %. Plus de stockage au QG = lavage plus rapide.")
                 { AltTitle = EmpireMoney.Describe() };
                 wash.Activated += (o, e) =>
                 {
@@ -273,33 +231,111 @@ namespace GTA.GangAndTurfMod
                 phMenu.Add(wash);
 
                 int value = SaleValue(Data.inventory) + SaleValue(s.items);
-                var sell = new NativeItem("Écouler la marchandise", "Vend la drogue, les marchandises et les objets de valeur du sac et du stock.") { AltTitle = "$" + value };
+                var sell = new NativeItem("Écouler", "Vend la drogue, les marchandises et les objets de valeur du sac et du stock.") { AltTitle = "$" + value };
                 sell.Activated += (o, e) => SellGoods(s);
                 phMenu.Add(sell);
             }
 
-            AddUpgrade(h, s, "Stockage", s.storageLevel, StorageCost, () => s.storageLevel++);
-            AddUpgrade(h, s, "Sécurité", s.securityLevel, SecurityCost, () => s.securityLevel++);
-            AddUpgrade(h, s, "Équipement", s.equipmentLevel, EquipmentCost, () => s.equipmentLevel++);
+            AddCrewItem(phMenu);
 
-            var crew = new NativeItem("Emmener 2 membres avec toi", "Ils te suivent à la sortie (touche de groupe habituelle pour les renvoyer).");
+            // a lab installed here by an older version of the mod: production is now done in the labs only
+            if (!string.IsNullOrEmpty(s.labDrug))
+            {
+                EmpireDrugs.UpdateLab(h, s);
+                var dismantle = new NativeItem("Ancien labo", "Les planques ne produisent plus : la drogue se fait dans les labos. Entrée : reprendre ce qu'il reste et démonter.") { AltTitle = s.labStock + " doses" };
+                dismantle.Activated += (o, e) =>
+                {
+                    if (s.labStock > 0) Data.AddToBag(new ItemStack(s.labDrug, s.labStock));
+                    s.labStock = 0; s.labDrug = ""; s.labLevel = 0;
+                    Data.Save();
+                    RefreshPlayerHideoutMenu();
+                };
+                phMenu.Add(dismantle);
+            }
+        }
+
+        /// <summary>a lab: it produces its drug; the boss collects, improves production and security. No storage or armory here.</summary>
+        private void RefreshLabMenu()
+        {
+            HideoutDef h = phVisit.def;
+            PlayerHideoutState s = phVisit.playerState;
+            if (string.IsNullOrEmpty(s.labDrug))
+            {
+                // a lab that was already ours at the start of the campaign
+                s.labDrug = string.IsNullOrEmpty(h.drug) ? "meth" : h.drug;
+                if (s.labLevel < 1) s.labLevel = 1;
+                s.labLastTicks = DateTime.UtcNow.Ticks;
+                Data.Save();
+            }
+            EmpireDrugs.UpdateLab(h, s);
+            ItemDef drug = Items.Get(s.labDrug);
+
+            labMenu.Name = h.building;
+            labMenu.Clear();
+            EmpireScreen.SetHome(labMenu, h.building, "Labo · " + drug.label + " · " + h.zoneName,
+                "Production " + EmpireDrugs.LabRatePerHour(h, s) + "/h · Stock " + s.labStock + "/" + EmpireDrugs.LabCapacity(s) + " · Niveau " + s.labLevel, EmpireScreen.Theme.lab);
+
+            var harvest = new NativeItem("Récolter", drug.label + " produit ici, en continu même quand tu n'es pas là. Entrée : tout mettre dans ton sac.") { AltTitle = s.labStock + "/" + EmpireDrugs.LabCapacity(s) };
+            harvest.Activated += (o, e) =>
+            {
+                if (s.labStock <= 0) { GTA.UI.Screen.ShowSubtitle("Rien à récolter pour l'instant."); return; }
+                int n = s.labStock;
+                s.labStock = 0; // first, so it can't be taken twice
+                Data.AddToBag(new ItemStack(s.labDrug, n));
+                Data.Save();
+                Function.Call(Hash.PLAY_SOUND_FRONTEND, -1, "PICK_UP", "HUD_FRONTEND_DEFAULT_SOUNDSET", false);
+                GTA.UI.Screen.ShowSubtitle(drug.label + " x" + n + " dans ton sac.");
+                RefreshPlayerHideoutMenu();
+            };
+            labMenu.Add(harvest);
+
+            labMenu.Add(new NativeItem("Production", "Doses fabriquées par heure (temps réel). Améliore le labo pour produire plus.") { AltTitle = EmpireDrugs.LabRatePerHour(h, s) + " / h" });
+
+            labUpgradesMenu.Clear();
+            if (s.labLevel < 3)
+            {
+                int cost = s.labLevel == 1 ? 30000 : 70000;
+                var up = new NativeItem("Production", "Double puis triple la production et la capacité.") { AltTitle = "niv " + (s.labLevel + 1) + " · $" + cost };
+                up.Activated += (o, e) =>
+                {
+                    if (!MindControl.AddOrSubtractMoneyToProtagonist(-cost, true)) { GTA.UI.Screen.ShowSubtitle("Il te faut $" + cost + "."); return; }
+                    MindControl.AddOrSubtractMoneyToProtagonist(-cost);
+                    EmpireDrugs.UpdateLab(h, s);
+                    s.labLevel++;
+                    Data.AddJournal(h.building + " : production niveau " + s.labLevel + ".");
+                    Data.Save();
+                    Function.Call(Hash.PLAY_SOUND_FRONTEND, -1, "PROPERTY_PURCHASE", "HUD_AWARDS", false);
+                    RefreshPlayerHideoutMenu();
+                };
+                labUpgradesMenu.Add(up);
+            }
+            else labUpgradesMenu.Add(new NativeItem("Production", "Niveau maximum.") { AltTitle = "max" });
+            AddUpgrade(labUpgradesMenu, h, s, "Sécurité", s.securityLevel, SecurityCost, () => s.securityLevel++);
+            labMenu.AddSubMenu(labUpgradesMenu).Title = "Améliorations";
+
+            AddCrewItem(labMenu);
+        }
+
+        private void AddCrewItem(NativeMenu menu)
+        {
+            var crew = new NativeItem("Équipe", "Deux de tes hommes d'ici te suivent à la sortie (touche de groupe habituelle pour les renvoyer).");
             crew.Activated += (o, e) =>
             {
                 int n = phVisit.RecruitOwnMembers(2);
                 GTA.UI.Screen.ShowSubtitle(n > 0 ? n + " membre(s) te suivent." : "Personne de disponible.");
             };
-            phMenu.Add(crew);
+            menu.Add(crew);
         }
 
-        private void AddUpgrade(HideoutDef h, PlayerHideoutState s, string name, int level, int[] costs, Action apply)
+        private void AddUpgrade(NativeMenu menu, HideoutDef h, PlayerHideoutState s, string name, int level, int[] costs, Action apply)
         {
             if (level >= MaxLevel(h))
             {
-                phMenu.Add(new NativeItem("Améliorer : " + name, "Niveau maximum pour cette planque.") { AltTitle = "max" });
+                menu.Add(new NativeItem(name, "Niveau maximum pour ce lieu.") { AltTitle = "max" });
                 return;
             }
             int cost = costs[level + 1];
-            var item = new NativeItem("Améliorer : " + name, UpgradeHint(name, level + 1)) { AltTitle = "niv " + (level + 1) + " · $" + cost };
+            var item = new NativeItem(name, UpgradeHint(name, level + 1)) { AltTitle = "niv " + (level + 1) + " · $" + cost };
             item.Activated += (o, e) =>
             {
                 if (!MindControl.AddOrSubtractMoneyToProtagonist(-cost, true)) { GTA.UI.Screen.ShowSubtitle("Il te faut $" + cost + "."); return; }
@@ -310,7 +346,7 @@ namespace GTA.GangAndTurfMod
                 Function.Call(Hash.PLAY_SOUND_FRONTEND, -1, "PROPERTY_PURCHASE", "HUD_AWARDS", false);
                 RefreshPlayerHideoutMenu();
             };
-            phMenu.Add(item);
+            menu.Add(item);
         }
 
         private static string UpgradeHint(string name, int next)
