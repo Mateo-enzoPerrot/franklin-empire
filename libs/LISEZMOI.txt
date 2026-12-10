@@ -1,0 +1,1 @@
+﻿Copie ici ScriptHookVDotNet3.dll et LemonUI.SHVDN3.dll depuis ton dossier GTA V avant de compiler.

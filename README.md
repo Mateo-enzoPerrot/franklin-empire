@@ -1,0 +1,80 @@
+# Franklin : L'Empire
+
+Mod **GTA V mode histoire** : Franklin monte son empire de gang à Los Santos.
+Territoires, guerres de gangs, planques et labos dans de vrais bâtiments (on entre en poussant la porte), drogue, argent sale, missions, appli téléphone.
+
+Fork de [Gang and Turf Mod](https://github.com/lucasvinbr/GTA5GangMod) de lucasvinbr (licence MIT, voir `LICENSE`).
+
+> ⚠️ **Jamais GTA Online avec les mods actifs.** Lance `toggle-mods.bat` avant d'aller en ligne (il désactive aussi OpenIV.asi), et relance-le pour revenir aux mods.
+>
+> ⚠️ Fais une copie de tes sauvegardes (`Documents\Rockstar Games\GTA V\Profiles`) avant d'installer quoi que ce soit.
+
+État : **en développement**. Beaucoup de choses ne sont pas encore testées en jeu.
+
+---
+
+## Ce qu'il faut avant
+
+- GTA V **Legacy** (testé sur la version 1.0.3889, Epic Games)
+- [ScriptHookV](http://www.dev-c.com/gtav/scripthookv/)
+- [ScriptHookVDotNet v3](https://github.com/scripthookvdotnet/scripthookvdotnet/releases)
+- [LemonUI](https://github.com/LemonUIbyLemon/LemonUI/releases) (version SHVDN3)
+- [OpenIV](https://openiv.com/) avec **OpenIV.asi** installé (Tools → ASI Manager) et un dossier `mods`
+- Un fichier `GTAV\args.txt` contenant `-nobattleye` (sinon BattlEye bloque les mods ; `toggle-mods.bat` le désactive pour GTA Online)
+
+## Installer le mod
+
+1. Récupère `FranklinEmpire.dll` (onglet **Releases** du dépôt, ou compile-le, voir plus bas).
+2. Copie-le dans `GTAV\scripts\`.
+3. Copie `toggle-mods.bat` à la racine de `GTAV\`.
+4. Installe les intérieurs (section suivante).
+
+## Les intérieurs (planques et labos)
+
+**Le plus simple :** télécharge `FranklinEmpire_Interieurs.oiv` dans l'onglet **Releases**, puis dans OpenIV : Tools → Package Installer → choisis le fichier → Install → **« mods » folder**. Les 13 intérieurs sont déjà réglés (pas de murs invisibles).
+
+Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur accord. Merci à eux ! Leurs pages d'origine (pour les soutenir, ou installer à la main la version **SP / Single Player** dans `mods`) :
+
+| Lieu dans le mod | Gang (provisoire) | Pack (nom du dossier) | Lien |
+|---|---|---|---|
+| QG de Strawberry | Families | `gcom_families_free` | [Davis Gang Interior](https://www.gta5-mods.com/maps/mlo-davis-gang-interior-add-on-fivem-sp) |
+| Maison de Grove Street | Families | `gcom_ballas_gang` | [Ballas Gang House](https://www.gta5-mods.com/maps/mlo-ballas-gang-house-add-on-fivem-sp-damax_xy) |
+| Motel de Davis | Families | `adis_crips_sp` | [Crips Gang Motel](https://www.gta5-mods.com/maps/mlo-crips-gang-motel-add-on-sp-fivem) |
+| QG des Vagos (Rancho) | Vagos | `pvagos` | [Vagos Hideout](https://www.gta5-mods.com/maps/mlo-vagos-hideout-add-on-sp-fivem-ragemp-alt-v) |
+| Garage de Little Seoul | Kkangpae | `joes_small_tuner_sp` | [Small Tuner Little Seoul](https://www.gta5-mods.com/maps/mlo-small-tuner-little-seoul-ragemp-fivem) |
+| Planque des Ballas (Vinewood) | Ballas | `jcstashhouse` | [JC's Stash House](https://www.gta5-mods.com/maps/mlo-jc-s-stash-house-fivem-sp) |
+| Base des docks | Mafia arménienne | `sd2` | [Secret Mafia Base](https://www.gta5-mods.com/maps/mlo-secret-weed-plantation-secret-mafia-base-fivem-addon-sp) |
+| Bar des Lost (Paleto) | The Lost MC | `cclosp` | [Lost MC Bar Paleto](https://www.gta5-mods.com/maps/mlo-lost-mc-bar-paleto-bay-add-on-sp-fivem-altv) |
+| Caravane de l'Alamo | Rednecks | `brunx_casa_village` | [House Meth Lab](https://www.gta5-mods.com/maps/mlo-house-meth-lab) |
+| Planque de Mirror Park | Marabunta | `mirrorpark_hideout` | [Mirror Park Hideout](https://www.gta5-mods.com/maps/mlo-mirrorpark-hideout-add-on-sp-fivem) |
+| Avant-poste (Route 68) — labo | The Lost MC | `gang_hideout` | [Gang Outpost](https://www.gta5-mods.com/maps/gang-outpost-mlo-sp-fivem-alt-v) |
+| Labo de meth caché (Grapeseed) | Rednecks | `secret_meth` | [Secret Meth Lab](https://www.gta5-mods.com/maps/mlo-secret-meth-lab-addon-sp-fivem) |
+| Labo de beuh caché | personne | `hid_weed_lab` | [Hidden Weed Lab](https://www.gta5-mods.com/maps/hidden-weed-lab-mlo-fivem-sp-altv) |
+
+**Important :**
+- Dans le `setup2.xml` de chaque pack, mets `<order value="100" />` (au lieu de 2). Sinon les DLC de Rockstar remettent des murs invisibles dans les portes.
+- **N'installe pas** « 4x Drug Lab » ni « Enhanced Coke Lab » : ils font planter le jeu vers La Mesa.
+- Un intérieur manquant n'empêche pas le jeu de marcher : la planque reste juste inaccessible.
+
+## Compiler le mod
+
+1. Installe le [.NET SDK](https://dotnet.microsoft.com/download) (8 ou plus récent).
+2. Copie `ScriptHookVDotNet3.dll` et `LemonUI.SHVDN3.dll` (depuis ton dossier GTA) dans `libs\`.
+3. Lance :
+   ```
+   dotnet build FranklinEmpire.csproj -c Release
+   ```
+4. Le fichier sort dans `bin\Release\FranklinEmpire.dll`.
+
+## Participer
+
+- **Un bug ?** Ouvre une *Issue* : dis ce que tu faisais, où sur la carte, et joins `GTAV\GangAndTurfMod.log` et `GTAV\gangModData\EmpireMap_verification.txt`.
+- **Une modif ?** Fais un *fork*, une branche, puis une *Pull Request*. Teste en jeu avant.
+- Règle pour les planques : uniquement des intérieurs où **on entre en poussant une vraie porte**, placés sur **leur propre bâtiment**. Les intérieurs FiveM marchent aussi s'ils sont convertis en pack solo.
+
+## Où est quoi
+
+- `src\empire\` : tout ce qui est propre à « L'Empire » (carte, planques, labos, animations, missions…)
+- `src\empire\EmpireMap.cs` : la liste des planques, labos et intérieurs
+- `src\` (le reste) : le Gang and Turf Mod d'origine, modifié
+- `localization\` : les textes
