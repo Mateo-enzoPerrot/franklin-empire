@@ -65,7 +65,6 @@ Uniquement des mappings (aucun lieu de l'histoire). Les intérieurs FiveM se con
 | Lieu | Gang au départ | Source |
 |---|---|---|
 | Clinique de beuh de Legion (labo) | Families | [Legion Weed Clinic](https://www.gta5-mods.com/maps/mlo-legion-weed-clinic) — dossier `int_weed` |
-| Boutique de Mission Row (labo) | aucun | [Weed Shop](https://www.gta5-mods.com/maps/weedshop-sp-fivem) — dossier `weedshop` (sans `v_res_picture_frame.yft`) |
 | Planque de Morningwood (QG) | Mafia arménienne | [Small Hideout](https://forum.cfx.re/t/mlo-small-hideout-free/5401721) — `fe_smallhideout` |
 | Maison de Harmony (QG) | Rednecks | [mlo_drugshuis](https://github.com/Yours-Truely/mlo_drugshuis) — `fe_drugshuis` |
 | Planque du hacker | Kkangpae | [Hacker Hideout](https://forum.cfx.re/t/mlo-hacker-hideout-free/5405206) — `fe_hacker` |
