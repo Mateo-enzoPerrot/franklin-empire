@@ -195,16 +195,16 @@ namespace GTA.GangAndTurfMod
                 appMenu.Add(new NativeItem("Missions", "Lamar te proposera des descentes sur des labos ou des planques. Garde ton téléphone.") { AltTitle = "aucune" });
             }
 
-            if (EmpireDelivery.Active)
+            if (EmpireGoFast.Active)
             {
-                var stop = new NativeItem("~y~Livraison en cours", "Entrée : abandonner la livraison.") { AltTitle = "Abandonner" };
-                stop.Activated += (s, e) => { EmpireDelivery.Abandon(); RefreshAppMenu(); };
+                var stop = new NativeItem("~y~Go fast en cours", "Entrée : abandonner le go fast.") { AltTitle = "Abandonner" };
+                stop.Activated += (s, e) => { EmpireGoFast.Abandon(); RefreshAppMenu(); };
                 appMenu.Add(stop);
             }
             else
             {
-                var deliver = new NativeItem("Faire une livraison", "Conduis un fourgon de marchandise jusqu'à l'acheteur. Un gang rival va te poursuivre. Plus le fourgon est abîmé, moins ça paie.");
-                deliver.Activated += (s, e) => { appMenu.Visible = false; EmpireDelivery.Start(); };
+                var deliver = new NativeItem("Faire un go fast", "Livre une voiture chargée à plus de 7 km. Un gang rival te poursuit, et la police aussi si elle te repère. Plus la voiture est abîmée, moins ça paie.");
+                deliver.Activated += (s, e) => { appMenu.Visible = false; EmpireGoFast.Start(); };
                 appMenu.Add(deliver);
             }
 

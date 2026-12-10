@@ -220,7 +220,7 @@ namespace GTA.GangAndTurfMod
 
         private static bool TryDelivery(int now)
         {
-            if (convoy != null || !EmpireCore.PlayerIsBoss || EmpireMissions.Active || EmpireDelivery.Active) return false;
+            if (convoy != null || !EmpireCore.PlayerIsBoss || EmpireMissions.Active || EmpireGoFast.Active) return false;
             Vector3 player = Game.Player.Character.Position;
 
             // a gang with two squares far enough apart, starting not too far from Franklin (so it can be intercepted)
