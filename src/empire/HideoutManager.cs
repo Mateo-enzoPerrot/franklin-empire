@@ -485,6 +485,8 @@ namespace GTA.GangAndTurfMod
                 }
             }
         }
+        private readonly Dictionary<string, int> doorRetries = new Dictionary<string, int>();
+
         /// <summary>the real doors found around each hideout this session (any of them lets Franklin in)</summary>
         public static readonly Dictionary<string, List<DoorFinder.DoorFront>> DoorsNear = new Dictionary<string, List<DoorFinder.DoorFront>>();
 
@@ -513,6 +515,13 @@ namespace GTA.GangAndTurfMod
                     List<DoorFinder.DoorFront> ways = MloDoorways(mloDef, true);
                     Logger.Log("FranklinEmpire: hideout " + h.id + " ways in: " + ways.Count + " (" + ways.FindAll(w => w.doorModel != 0).Count + " door objects)", 2);
                     DoorsNear[h.id] = ways;
+                    // seen from far, the interior or its doors are often not streamed yet: look again when closer (a few times)
+                    if (ways.Count == 0)
+                    {
+                        int tries;
+                        doorRetries.TryGetValue(h.id, out tries);
+                        if (tries < 12) { doorRetries[h.id] = tries + 1; doorSearched.Remove(h.id); }
+                    }
                     bool userPlaced = h.entrySource == "placeeParToi";
                     if (!userPlaced)
                     {

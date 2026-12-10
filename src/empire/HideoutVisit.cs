@@ -242,7 +242,13 @@ namespace GTA.GangAndTurfMod
         private static bool NearMloDoor(Ped p, HideoutDef h, bool fromInside)
         {
             List<DoorFinder.DoorFront> ways;
-            if (!HideoutManager.DoorsNear.TryGetValue(h.id, out ways) || ways.Count == 0) return false;
+            if (!HideoutManager.DoorsNear.TryGetValue(h.id, out ways) || ways.Count == 0)
+            {
+                // no doorway detected for this building: any thin obstacle of it can be passed (checked in TryPushThrough)
+                InteriorDef mlo = HideoutManager.instance.Map.GetInterior(h.interiorId);
+                Vector3 c = mlo != null ? mlo.position : h.position;
+                return p.Position.DistanceTo2D(c) < 30f || p.Position.DistanceTo2D(h.position) < 6f;
+            }
             foreach (DoorFinder.DoorFront w in ways)
             {
                 Vector3 spot = fromInside ? w.position + w.toDoor * 2.8f : w.position;
@@ -271,6 +277,17 @@ namespace GTA.GangAndTurfMod
             if (fwd.Length() < 0.1f) return false;
             fwd.Normalize();
             float feet = p.Position.Z - 1f;
+
+            // only through something thin (a door, an invisible wall in a doorway), never through a real wall
+            Vector3 chest = p.Position + new Vector3(0, 0, 0.3f);
+            RaycastResult front = World.Raycast(chest, chest + fwd * 3.0f, IntersectFlags.Map | IntersectFlags.Objects, p);
+            if (front.DidHit)
+            {
+                Vector3 behind = front.HitPosition + fwd * 1.2f;
+                RaycastResult back = World.Raycast(behind, front.HitPosition - fwd * 0.05f, IntersectFlags.Map | IntersectFlags.Objects, p);
+                float thickness = back.DidHit ? back.HitPosition.DistanceTo(front.HitPosition) : 0f;
+                if (back.DidHit && thickness > 0.45f) { pushStart = 0; return false; }
+            }
 
             foreach (float dist in new[] { 1.2f, 1.8f, 2.6f })
             {
