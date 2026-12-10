@@ -23,6 +23,7 @@ namespace GTA.GangAndTurfMod
         private static float startHeading;
         private static StringBuilder report;
         private static int okCount;
+        private static readonly List<string> failed = new List<string>();
 
         public static bool Running { get { return step != Step.idle; } }
 
@@ -35,6 +36,7 @@ namespace GTA.GangAndTurfMod
             todo = new List<HideoutDef>(HideoutManager.instance.Map.hideouts);
             index = 0;
             okCount = 0;
+            failed.Clear();
             report = new StringBuilder();
             report.AppendLine("Franklin : L'Empire — audit des lieux (" + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
             report.AppendLine("Pour chaque lieu : intérieur chargé ? sol de l'intérieur ? entrée (= ping) près du bâtiment ? portes qui mènent dedans ?");
@@ -199,7 +201,7 @@ namespace GTA.GangAndTurfMod
                 facts.Add("quartier du jeu : " + zoneHere);
             }
 
-            if (problems.Count == 0) okCount++;
+            if (problems.Count == 0) okCount++; else failed.Add(h.label);
             report.AppendLine((problems.Count == 0 ? "OK      " : "PROBLÈME") + "  " + h.id.PadRight(16) + h.label + "  [" + h.interiorId + "]");
             foreach (string s in problems) report.AppendLine("          ! " + s);
             report.AppendLine("          " + string.Join(" · ", facts));
@@ -232,7 +234,7 @@ namespace GTA.GangAndTurfMod
                 autoMode = false;
                 try { File.WriteAllText(DonePath, System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")); } catch { }
             }
-            GTA.UI.Screen.ShowSubtitle("~g~Audit terminé~s~ : " + okCount + "/" + todo.Count + " lieux OK. Rapport : gangModData\\Audit_lieux.txt", 8000);
+            GTA.UI.Screen.ShowSubtitle(failed.Count == 0 ? "~g~Test terminé : les " + todo.Count + " lieux marchent." : "~y~Test terminé~s~ : " + okCount + "/" + todo.Count + " OK. ~r~À revoir : " + string.Join(", ", failed), 15000);
         }
     }
 }
