@@ -13,26 +13,56 @@ Fork de [Gang and Turf Mod](https://github.com/lucasvinbr/GTA5GangMod) de lucasv
 
 ---
 
-## Ce qu'il faut avant
+## Installer (une seule commande)
 
-- GTA V **Legacy** (testé sur la version 1.0.3889, Epic Games)
-- [ScriptHookV](http://www.dev-c.com/gtav/scripthookv/)
-- [ScriptHookVDotNet v3](https://github.com/scripthookvdotnet/scripthookvdotnet/releases)
-- [LemonUI](https://github.com/LemonUIbyLemon/LemonUI/releases) (version SHVDN3)
-- [iFruitAddon2](https://www.gta5-mods.com/scripts/ifruitaddon2) (pour l'appli téléphone de l'Empire)
-- [OpenIV](https://openiv.com/) avec **OpenIV.asi** installé (Tools → ASI Manager) et un dossier `mods`
-- Un fichier `GTAV\args.txt` contenant `-nobattleye` (sinon BattlEye bloque les mods ; `toggle-mods.bat` le désactive pour GTA Online)
+Il te faut **GTA V Legacy** (pas Enhanced ; testé sur la version 1.0.3889, Epic Games) et [OpenIV](https://openiv.com/) installé une fois :
+dans OpenIV, ouvre GTA V puis **Tools → ASI Manager → OpenIV.ASI → Install**, et accepte de créer le dossier `mods`.
 
-## Installer le mod
+Ferme GTA V et OpenIV. Ouvre **PowerShell** (touche Windows, tape `powershell`, Entrée), colle cette ligne et appuie sur Entrée :
 
-1. Dans l'onglet **Releases**, télécharge `FranklinEmpire_mod.zip`.
-2. Décompresse-le **directement dans ton dossier `GTAV\`** (il contient `scripts\`, `gangModData\localization\` et `toggle-mods.bat`).
-3. Installe les intérieurs (section suivante).
-4. Lance le jeu en mode histoire : le mod crée ses fichiers de sauvegarde dans `gangModData\` au premier lancement.
+```powershell
+irm https://raw.githubusercontent.com/Mateo-enzoPerrot/franklin-empire/main/install.ps1 | iex
+```
+
+Lance ensuite le jeu en **mode histoire** : le mod crée ses fichiers dans `gangModData\` au premier lancement.
+
+**Ce que fait la commande :**
+
+1. elle trouve ton dossier GTA V (Epic, Steam ou Rockstar) ;
+2. elle copie tes sauvegardes dans `Documents\FranklinEmpire_sauvegardes\` ;
+3. elle installe ce qui manque : ScriptHookVDotNet, LemonUI, iFruitAddon2 et `args.txt` (`-nobattleye`) ;
+4. elle installe le mod et ses textes ;
+5. elle installe les 13 intérieurs dans le dossier `mods` (les fichiers d'origine du jeu ne sont pas modifiés).
+
+Les mods que tu as déjà sont gardés tels quels. **Pour mettre à jour, relance la même commande.**
+
+**Les deux fois où elle peut te demander de l'aide :**
+
+- **ScriptHookV** : son auteur interdit de le redistribuer. S'il te manque, la page s'ouvre : télécharge le zip, puis appuie sur Entrée.
+- **Intérieurs** : si ton dossier `mods` ne contient pas encore `update\update.rpf`, elle te donne le fichier `.oiv` à installer avec OpenIV (Tools → Package Installer → Install → **« mods » folder**).
+
+### Si ça ne marche pas
+
+| Message | Solution |
+|---|---|
+| `GTA5.exe introuvable` | Colle le chemin du dossier qui contient `GTA5.exe` quand on te le demande. |
+| `Pas le droit d'ecrire` | Relance PowerShell avec clic droit → **Exécuter en tant qu'administrateur**. |
+| `Ferme GTA V et OpenIV` | Ferme les deux, puis relance la commande. |
+
+Depuis une copie du dépôt, tu peux aussi choisir le dossier, ou sauter les intérieurs (200 Mo) :
+
+```
+powershell -ExecutionPolicy Bypass -File install.ps1 -GtaPath "D:\Jeux\GTAV" -SansInterieurs
+```
+
+### Installer à la main
+
+1. Installe [ScriptHookV](http://www.dev-c.com/gtav/scripthookv/), [ScriptHookVDotNet](https://github.com/scripthookvdotnet/scripthookvdotnet-nightly/releases) (version *nightly*), [LemonUI](https://github.com/LemonUIbyLemon/LemonUI/releases) (SHVDN3) et [iFruitAddon2 **2.1.0**](https://github.com/Bob74/iFruitAddon2/releases/tag/v2.1.0) (pas la 3.x).
+2. Crée un fichier `GTAV\args.txt` contenant `-nobattleye` (sinon BattlEye bloque les mods).
+3. Dans l'onglet **Releases**, décompresse `FranklinEmpire_mod.zip` **directement dans ton dossier `GTAV\`**.
+4. Télécharge `FranklinEmpire_Interieurs.oiv` et installe-le avec OpenIV : Tools → Package Installer → Install → **« mods » folder**.
 
 ## Les intérieurs (planques et labos)
-
-**Le plus simple :** télécharge `FranklinEmpire_Interieurs.oiv` dans l'onglet **Releases**, puis dans OpenIV : Tools → Package Installer → choisis le fichier → Install → **« mods » folder**. Les 13 intérieurs sont déjà réglés (pas de murs invisibles).
 
 Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur accord. Merci à eux ! Leurs pages d'origine (pour les soutenir, ou installer à la main la version **SP / Single Player** dans `mods`) :
 
