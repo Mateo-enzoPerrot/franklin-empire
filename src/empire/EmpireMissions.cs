@@ -61,7 +61,7 @@ namespace GTA.GangAndTurfMod
                 if (now >= nextOffer && EmpireCore.PlayerIsBoss && HideoutVisit.current == null)
                 {
                     // never while Franklin is busy with a battle or the police
-                    bool busy = GangWarManager.instance.GetAllCurrentWarsInvolvingGang(GangManager.instance.PlayerGang).Count > 0 || EmpireDrugs.PoliceWaveActive;
+                    bool busy = GangWarManager.instance.GetAllCurrentWarsInvolvingGang(GangManager.instance.PlayerGang).Count > 0 || EmpireDrugs.PoliceWaveActive || EmpireDelivery.Active;
                     if (busy) { nextOffer = now + 60000; return; }
                     nextOffer = now + RandoMath.CachedRandom.Next(MIN_GAP_MS, MAX_GAP_MS);
                     Offer(now);
@@ -128,6 +128,7 @@ namespace GTA.GangAndTurfMod
         {
             Mission m = Current;
             if (m == null || m.active) return;
+            if (EmpireDelivery.Active) { GTA.UI.Screen.ShowSubtitle("Termine d'abord ta livraison.", 4000); return; }
             int now = Game.GameTime;
             m.active = true;
             m.deadline = now + MISSION_TIME_MS;
@@ -317,7 +318,7 @@ namespace GTA.GangAndTurfMod
             m.crew.Clear();
         }
 
-        private static void ShowShard(string title, string text)
+        internal static void ShowShard(string title, string text)
         {
             shard = new Scaleform("MP_BIG_MESSAGE_FREEMODE");
             shard.CallFunction("SHOW_SHARD_WASTED_MP_MESSAGE", title, text, 5);

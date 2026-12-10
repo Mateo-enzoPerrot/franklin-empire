@@ -149,6 +149,7 @@ namespace GTA.GangAndTurfMod
             EmpireDrugs.Tick(now);
             EmpireLabs.Tick(now);
             EmpireMissions.Tick(now);
+            EmpireDelivery.Tick(now);
             EmpireMoney.Tick(now);
             EmpireCalm.Tick(now);
             PlaceAudit.Tick(now);
@@ -179,6 +180,7 @@ namespace GTA.GangAndTurfMod
             HideoutVisit.AbortCurrent();
             EmpireWorld.Abort();
             EmpireDrugs.Abort();
+            EmpireDelivery.Cleanup();
             if (HideoutManager.instance != null) HideoutManager.instance.RemoveAllBlips();
             foreach (var alert in alerts)
             {

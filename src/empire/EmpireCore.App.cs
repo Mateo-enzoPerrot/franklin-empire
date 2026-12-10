@@ -195,6 +195,19 @@ namespace GTA.GangAndTurfMod
                 appMenu.Add(new NativeItem("Missions", "Lamar te proposera des descentes sur des labos ou des planques. Garde ton téléphone.") { AltTitle = "aucune" });
             }
 
+            if (EmpireDelivery.Active)
+            {
+                var stop = new NativeItem("~y~Livraison en cours", "Entrée : abandonner la livraison.") { AltTitle = "Abandonner" };
+                stop.Activated += (s, e) => { EmpireDelivery.Abandon(); RefreshAppMenu(); };
+                appMenu.Add(stop);
+            }
+            else
+            {
+                var deliver = new NativeItem("Faire une livraison", "Conduis un fourgon de marchandise jusqu'à l'acheteur. Un gang rival va te poursuivre. Plus le fourgon est abîmé, moins ça paie.");
+                deliver.Activated += (s, e) => { appMenu.Visible = false; EmpireDelivery.Start(); };
+                appMenu.Add(deliver);
+            }
+
             int myLabs = EmpireLabs.LabsOf(pg).Count;
             appMenu.Add(new NativeItem("Labos", "Tes labos de campagne (pris aux autres gangs). Récolte depuis leur bureau.") { AltTitle = myLabs.ToString() });
 
