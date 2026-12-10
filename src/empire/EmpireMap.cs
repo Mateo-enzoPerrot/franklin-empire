@@ -17,7 +17,7 @@ namespace GTA.GangAndTurfMod
     {
         public const string FILE_NAME = "EmpireMap";
         /// <summary>version of this config file (hideouts, interiors, settings)</summary>
-        public const int CURRENT_MAP_VERSION = 19;
+        public const int CURRENT_MAP_VERSION = 20;
         /// <summary>version of the territory layout. Only a change here re-deploys the AI gangs of an existing save.</summary>
         public const int TERRITORY_VERSION = 2;
 
@@ -282,11 +282,12 @@ namespace GTA.GangAndTurfMod
             // removed 2026-12-10: the pack never loads its map in story mode (audit: no interior, no building)
             // map.hideouts.Add(H("arm_mafiabase", "Elysian Island", "Mafia arménienne", HideoutSize.large, true, -81.8f, -2556.0f, 7.0f, "mlo", "Base secrète des docks"));
             // removed 2026-12-10 (interior never found in game): arm_port
-            map.hideouts.Add(H("arm_warehouse", "Cypress Flats", "Mafia arménienne", HideoutSize.large, true, 939.9f, -1476.0f, 32.7f, "mlo", "Entrepôt de Cypress Flats"));
+            // removed 2026-12-10 (SLTH warehouse failed in game): arm_warehouse
+            map.hideouts.Add(H("arm_simeon", "Pillbox Hill", "Mafia arménienne", HideoutSize.large, true, -44.0f, -1097.0f, 26.4f, "mlo", "Concession de Simeon"));
             map.hideouts.Add(H("lost_bar", "Paleto Bay", "The Lost MC", HideoutSize.large, true, -21.0f, 6477.0f, 31.0f, "mlo", "Bar des Lost"));
             map.hideouts.Add(H("red_trailer", "Alamo Sea", "Rednecks", HideoutSize.medium, true, 1431.3f, 4373.5f, 44.0f, "mlo", "Caravane de l'Alamo"));
             map.hideouts.Add(H("mar_mirror", "Mirror Park", "Marabunta Grande", HideoutSize.medium, true, 809.0f, -493.7f, 29.0f, "mlo", "Planque de Mirror Park"));
-            foreach (string id in new[] { "vag_hideout", "kor_tuner", "bal_stash", "arm_warehouse", "lost_bar", "red_trailer", "mar_mirror" }) map.GetHideout(id).fixedOwner = true;
+            foreach (string id in new[] { "vag_hideout", "kor_tuner", "bal_stash", "arm_simeon", "lost_bar", "red_trailer", "mar_mirror" }) map.GetHideout(id).fixedOwner = true;
 
             AddDefaultInteriors(map);
             AddDefaultBuildings(map);
@@ -381,11 +382,16 @@ namespace GTA.GangAndTurfMod
 
             // fourth pack (positions read from the .ymap files)
             map.interiors.Add(Mlo("mlo_mafiabase", "Base secrète des docks", -81.8f, -2556.0f, 7.5f, "gta5-mods.com : [MLO] Secret Weed Plantation / Secret Mafia Base (MrTrue)"));
+            // base-game interior (no pack): Simeon's Premium Deluxe Motorsport, the Armenian mob's front
+            var simeon = Mlo("mlo_simeon", "Concession de Simeon", -44.0f, -1097.0f, 27.3f, "jeu de base : Premium Deluxe Motorsport");
+            simeon.searchMin = new Vector3(-62.0f, -1118.0f, 25.0f);
+            simeon.searchMax = new Vector3(-24.0f, -1084.0f, 32.0f);
+            map.interiors.Add(simeon);
             var slth = Mlo("mlo_slth", "Entrepôt de Cypress Flats", 939.9f, -1476.0f, 32.7f, "gta5-mods.com : [MLO] Warehouse Interior (SLTH)");
             // the game finds the rooms inside this box (the file only gives the building's origin)
             slth.searchMin = new Vector3(910.0f, -1506.0f, 27.0f);
             slth.searchMax = new Vector3(970.0f, -1446.0f, 44.0f);
-            map.interiors.Add(slth);
+            // map.interiors.Add(slth);  // failed in game
             map.interiors.Add(Mlo("mlo_mirror", "Planque de Mirror Park", 810.0f, -492.2f, 30.7f, "gta5-mods.com : [MLO] Mirror Park Hideout (smeggo)"));
             map.interiors.Add(Mlo("mlo_trailer", "Caravane de l'Alamo", 1431.3f, 4373.5f, 45.3f, "gta5-mods.com : [MLO] Meth Lab Trailer (BrunXGDG)"));
             map.interiors.Add(Mlo("mlo_secretmeth", "Labo de meth caché", 2710.7f, 5226.1f, 49.9f, "gta5-mods.com : [MLO] Secret Meth Lab (MrTrue)"));
@@ -469,7 +475,7 @@ namespace GTA.GangAndTurfMod
             B(map, "vag_hideout", BuildingType.maison, "QG des Vagos", 3, "mlo_pvagos", Sets());
             B(map, "kor_tuner", BuildingType.garage, "Garage de Little Seoul", 3, "mlo_tuner", Sets());
             B(map, "bal_stash", BuildingType.garage, "Planque des Ballas", 2, "mlo_jcstash", Sets());
-            B(map, "arm_warehouse", BuildingType.entrepot, "Entrepôt de Cypress Flats", 3, "mlo_slth", Sets());
+            B(map, "arm_simeon", BuildingType.entrepot, "Concession de Simeon", 3, "mlo_simeon", Sets());
             // B(map, "arm_mafiabase", BuildingType.entrepot, "Base secrète des docks", 3, "mlo_mafiabase", Sets());
             B(map, "lost_bar", BuildingType.clubhouse, "Bar des Lost", 3, "mlo_lostbar", Sets());
             B(map, "red_trailer", BuildingType.caravane, "Caravane de l'Alamo", 2, "mlo_trailer", Sets());
