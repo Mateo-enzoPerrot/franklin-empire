@@ -17,7 +17,7 @@ namespace GTA.GangAndTurfMod
     {
         public const string FILE_NAME = "EmpireMap";
         /// <summary>version of this config file (hideouts, interiors, settings)</summary>
-        public const int CURRENT_MAP_VERSION = 29;
+        public const int CURRENT_MAP_VERSION = 30;
         /// <summary>version of the territory layout. Only a change here re-deploys the AI gangs of an existing save.</summary>
         public const int TERRITORY_VERSION = 2;
 
@@ -292,9 +292,9 @@ namespace GTA.GangAndTurfMod
             map.hideouts.Add(H("arm_hideout", "Morningwood", "Mafia arménienne", HideoutSize.large, true, -1449.5f, -386.4f, 37.1f, "mlo", "Planque de Morningwood"));
             map.hideouts.Add(H("red_harmony", "Harmony", "Rednecks", HideoutSize.large, true, 473.6f, 2601.8f, 42.2f, "mlo", "Maison de Harmony"));
             map.hideouts.Add(H("kor_hacker", "Grand Senora Desert", "Kkangpae", HideoutSize.medium, false, 1533.7f, 1728.5f, 108.9f, "mlo", "Planque du hacker"));
-            map.hideouts.Add(H("bal_safehouse", "Hawick", "Ballas", HideoutSize.medium, false, 110.2f, -74.8f, 124.6f, "mlo", "Safe house d'Alta"));
+            // removed 2026-12-10 (interior never loads in single player after conversion): map.hideouts.Add(H("bal_safehouse", "Hawick", "Ballas", HideoutSize.medium, false, 110.2f, -74.8f, 124.6f, "mlo", "Safe house d'Alta"));
             foreach (string id in new[] { "vag_hideout", "kor_tuner", "bal_stash", "lost_bar", "mar_mirror",
-                                          "arm_hideout", "red_harmony", "kor_hacker", "bal_safehouse" }) map.GetHideout(id).fixedOwner = true;
+                                          "arm_hideout", "red_harmony", "kor_hacker" }) map.GetHideout(id).fixedOwner = true;
 
             AddDefaultInteriors(map);
             AddDefaultBuildings(map);
@@ -549,7 +549,7 @@ namespace GTA.GangAndTurfMod
             // removed 2026-12-10: the Mission Row weed shop is props in a ymap, not an interior (no MLO to walk into)
             // MloLab(map, "lab_weedshop", "Mission Row", "none", HideoutSize.small, 354.5f, -1017.3f, 29.5f, "Boutique de Mission Row", "cannabis", 0, "mlo_weedshop");
             MloLab(map, "lab_acemeth", "Paleto Cove", "The Lost MC", HideoutSize.small, 1420.6f, 6333.7f, 26.0f, "Labo de la côte", "meth", 2, "mlo_acemeth");
-            MloLab(map, "lab_quimii", "Palmer-Taylor Power Station", "Ballas", HideoutSize.medium, 2458.0f, 1583.4f, 35.1f, "Entrepôt de Palmer-Taylor", "meth", 2, "mlo_quimii");
+            // removed 2026-12-10 (interior never loads in single player after conversion): MloLab(map, "lab_quimii", "Palmer-Taylor Power Station", "Ballas", HideoutSize.medium, 2458.0f, 1583.4f, 35.1f, "Entrepôt de Palmer-Taylor", "meth", 2, "mlo_quimii");
 
             Lab(map, "lab_yellowjack", "Yellow Jack Inn", "The Lost MC", HideoutSize.small, 1996.4f, 3058.6f, 47.0f, "Cuisine derrière le Yellow Jack", "meth", 1, "");
             Lab(map, "lab_davisquartz", "Davis Quartz", "The Lost MC", HideoutSize.small, 2718.8f, 2807.2f, 36.3f, "Labo de la carrière", "meth", 2, "");

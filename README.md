@@ -68,9 +68,7 @@ Uniquement des mappings (aucun lieu de l'histoire). Les intérieurs FiveM se con
 | Planque de Morningwood (QG) | Mafia arménienne | [Small Hideout](https://forum.cfx.re/t/mlo-small-hideout-free/5401721) — `fe_smallhideout` |
 | Maison de Harmony (QG) | Rednecks | [mlo_drugshuis](https://github.com/Yours-Truely/mlo_drugshuis) — `fe_drugshuis` |
 | Planque du hacker | Kkangpae | [Hacker Hideout](https://forum.cfx.re/t/mlo-hacker-hideout-free/5405206) — `fe_hacker` |
-| Safe house d'Alta | Ballas | [safe_house_mlo](https://github.com/Bazsi0513/safe_house_mlo) — `fe_safehouse` |
 | Labo de la côte (Paleto) | The Lost MC | [AceMaps MethLab](https://github.com/AceMaps/MethLab) — `fe_acemeth` |
-| Entrepôt de Palmer-Taylor (labo) | Ballas | [Small Warehouse](https://forum.cfx.re/t/free-mlo-small-warehouse/5145185) — `fe_smallwarehouse` |
 
 Ces packs ne sont **pas dans le paquet** (pas d'accord de redistribution) : télécharge-les aux liens ci-dessus.
 - **N'installe pas** « 4x Drug Lab » ni « Enhanced Coke Lab » (plantage vers La Mesa), ni « Secret Mafia Base » (sa map ne se charge pas en solo), ni « Biker Mechanics Paleto » (remplace ~150 textures du DLC Bikers et entre en conflit avec le bar des Lost : bugs de textures).
