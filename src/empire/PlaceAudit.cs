@@ -133,7 +133,7 @@ namespace GTA.GangAndTurfMod
                         // still frozen: Franklin only drops once the floor around him is really loaded
                         p.PositionNoOffset = spot;
                         insideZ = spot.Z;
-                        stepUntil = now + 12000;
+                        stepUntil = now + 20000;
                         step = Step.settle;
                     }
                     break;
@@ -175,7 +175,7 @@ namespace GTA.GangAndTurfMod
                     if (inHandle == 0) walkResult = "ÉCHEC : Franklin n'est pas dans un intérieur";
                     else if (drop > 3f && auditHandle != 0 && atHandle == auditHandle && p.HeightAboveGround < 2f)
                         walkResult = "ENTRÉE OK";   // appeared a floor too high (basement, mezzanine) and landed inside the same interior
-                    else if (drop > 3f) walkResult ="ÉCHEC : Franklin tombe à travers le sol (" + drop.ToString("0") + " m" + (collisionLoaded ? ", alors que l'intérieur était prêt : sol de l'intérieur sans collision" : ", l'intérieur n'a jamais fini de charger en 12 s") + ")";
+                    else if (drop > 3f) walkResult ="ÉCHEC : Franklin tombe à travers le sol (" + drop.ToString("0") + " m" + (collisionLoaded ? ", alors que l'intérieur était prêt : sol de l'intérieur sans collision" : ", l'intérieur n'a jamais fini de charger en 20 s") + ")";
                     else walkResult = "ENTRÉE OK";
                     Check(h, mlo);
                     index++;

@@ -17,7 +17,7 @@ namespace GTA.GangAndTurfMod
     {
         public const string FILE_NAME = "EmpireMap";
         /// <summary>version of this config file (hideouts, interiors, settings)</summary>
-        public const int CURRENT_MAP_VERSION = 28;
+        public const int CURRENT_MAP_VERSION = 29;
         /// <summary>version of the territory layout. Only a change here re-deploys the AI gangs of an existing save.</summary>
         public const int TERRITORY_VERSION = 2;
 
@@ -292,7 +292,7 @@ namespace GTA.GangAndTurfMod
             map.hideouts.Add(H("arm_hideout", "Morningwood", "Mafia arménienne", HideoutSize.large, true, -1449.5f, -386.4f, 37.1f, "mlo", "Planque de Morningwood"));
             map.hideouts.Add(H("red_harmony", "Harmony", "Rednecks", HideoutSize.large, true, 473.6f, 2601.8f, 42.2f, "mlo", "Maison de Harmony"));
             map.hideouts.Add(H("kor_hacker", "Grand Senora Desert", "Kkangpae", HideoutSize.medium, false, 1533.7f, 1728.5f, 108.9f, "mlo", "Planque du hacker"));
-            map.hideouts.Add(H("bal_safehouse", "Alta", "Ballas", HideoutSize.medium, false, 138.0f, -98.0f, 60.0f, "mlo", "Safe house d'Alta"));
+            map.hideouts.Add(H("bal_safehouse", "Hawick", "Ballas", HideoutSize.medium, false, 110.2f, -74.8f, 124.6f, "mlo", "Safe house d'Alta"));
             foreach (string id in new[] { "vag_hideout", "kor_tuner", "bal_stash", "lost_bar", "mar_mirror",
                                           "arm_hideout", "red_harmony", "kor_hacker", "bal_safehouse" }) map.GetHideout(id).fixedOwner = true;
 
@@ -432,7 +432,7 @@ namespace GTA.GangAndTurfMod
             map.interiors.Add(Mlo("mlo_morningwood", "Planque de Morningwood", -1449.5f, -386.4f, 37.1f, "forum.cfx.re : [MLO] Small Hideout [FREE]"));
             map.interiors.Add(Mlo("mlo_harmony", "Maison de Harmony", 473.6f, 2601.8f, 42.2f, "forum.cfx.re / github Yours-Truely : mlo_drugshuis"));
             map.interiors.Add(Mlo("mlo_hacker", "Planque du hacker", 1533.7f, 1728.5f, 108.9f, "forum.cfx.re : [MLO] Hacker Hideout [FREE]"));
-            AddBoxed(map, "mlo_safehouse", "Safe house d'Alta", 138.0f, -98.0f, 60.0f, 110.0f, -122.0f, 52.0f, 167.0f, -75.0f, 125.0f, "forum.cfx.re / github Bazsi0513 : safe_house_mlo");
+            AddBoxed(map, "mlo_safehouse", "Safe house d'Alta", 110.2f, -74.8f, 124.6f, 90.0f, -95.0f, 60.0f, 130.0f, -55.0f, 140.0f, "forum.cfx.re / github Bazsi0513 : safe_house_mlo");
             map.interiors.Add(Mlo("mlo_acemeth", "Labo de la côte", 1420.6f, 6333.7f, 26.0f, "forum.cfx.re / github AceMaps : MethLab"));
             AddBoxed(map, "mlo_quimii", "Entrepôt de Palmer-Taylor", 2458.0f, 1583.4f, 35.1f, 2436.0f, 1560.0f, 18.0f, 2482.0f, 1607.0f, 46.0f, "forum.cfx.re : [FREE] [MLO] Small Warehouse (Quimii)");
         }
