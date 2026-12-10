@@ -133,7 +133,7 @@ namespace GTA.GangAndTurfMod
                         // still frozen: Franklin only drops once the floor around him is really loaded
                         p.PositionNoOffset = spot;
                         insideZ = spot.Z;
-                        stepUntil = now + 8000;
+                        stepUntil = now + 12000;
                         step = Step.settle;
                     }
                     break;
