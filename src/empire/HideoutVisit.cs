@@ -136,8 +136,16 @@ namespace GTA.GangAndTurfMod
             {
                 // add-on MLO: an invisible wall can block its doorway; pushing against it with the room right behind lets Franklin through
                 int mlo = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, idef.position.X, idef.position.Y, idef.position.Z);
-                if (mlo != 0 && Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, p) != mlo && NearMloDoor(p, nearest, false) && TryPushThrough(p, mlo, true, now))
+                bool nearDoor = mlo != 0 && NearMloDoor(p, nearest, false);
+                if (mlo != 0 && Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, p) != mlo && nearDoor && TryPushThrough(p, mlo, true, now))
                     nextWalkInCheck = 0;
+                if (now >= nextNearLog && best < 15f)
+                {
+                    nextNearLog = now + 5000;
+                    List<DoorFinder.DoorFront> ways;
+                    HideoutManager.DoorsNear.TryGetValue(nearest.id, out ways);
+                    Logger.Log("FranklinEmpire: près de " + nearest.id + " à " + best.ToString("0.0") + " m, intérieur " + mlo + ", portes repérées " + (ways == null ? "-" : ways.Count.ToString()) + ", passage autorisé ici " + nearDoor, 1);
+                }
             }
 
             if (canGoIn && idef.inPlace && !p.IsInVehicle() && best < 40f && now >= nextWalkInCheck)
@@ -265,50 +273,56 @@ namespace GTA.GangAndTurfMod
         {
             bool input = Game.IsControlPressed(Control.MoveUpOnly) || Game.IsControlPressed(Control.MoveDownOnly) ||
                          Game.IsControlPressed(Control.MoveLeftOnly) || Game.IsControlPressed(Control.MoveRightOnly);
-            if (!input || p.Speed > 0.8f || p.IsAiming || p.IsRagdoll || p.IsJumping || p.IsClimbing)
+            if (!input || p.Speed > 1.6f || p.IsAiming || p.IsRagdoll || p.IsJumping || p.IsClimbing || p.IsInVehicle())
             {
                 pushStart = 0;
                 return false;
             }
             if (pushStart == 0) { pushStart = now; return false; }
-            if (now - pushStart < 450) return false;
+            GTA.UI.Screen.ShowHelpTextThisFrame(goingIn ? "Continue d'avancer pour entrer" : "Continue d'avancer pour sortir");
+            if (now - pushStart < 500) return false;
 
             Vector3 fwd = p.ForwardVector; fwd.Z = 0;
             if (fwd.Length() < 0.1f) return false;
             fwd.Normalize();
             float feet = p.Position.Z - 1f;
 
-            // only through something thin (a door, an invisible wall in a doorway), never through a real wall
-            Vector3 chest = p.Position + new Vector3(0, 0, 0.3f);
-            RaycastResult front = World.Raycast(chest, chest + fwd * 3.0f, IntersectFlags.Map | IntersectFlags.Objects, p);
-            if (front.DidHit)
+            // a spot on the other side (in front, a little left or right), on the same floor, inside the interior (or outside of it)
+            string why = "aucun sol";
+            foreach (float angle in new[] { 0f, -20f, 20f, -35f, 35f })
             {
-                Vector3 behind = front.HitPosition + fwd * 1.2f;
-                RaycastResult back = World.Raycast(behind, front.HitPosition - fwd * 0.05f, IntersectFlags.Map | IntersectFlags.Objects, p);
-                float thickness = back.DidHit ? back.HitPosition.DistanceTo(front.HitPosition) : 0f;
-                if (back.DidHit && thickness > 0.45f) { pushStart = 0; return false; }
+                double rad = angle * System.Math.PI / 180;
+                var dir = new Vector3((float)(fwd.X * System.Math.Cos(rad) - fwd.Y * System.Math.Sin(rad)), (float)(fwd.X * System.Math.Sin(rad) + fwd.Y * System.Math.Cos(rad)), 0);
+                foreach (float dist in new[] { 1.0f, 1.5f, 2.0f, 2.6f, 3.3f, 4.0f })
+                {
+                    Vector3 probe = p.Position + dir * dist;
+                    RaycastResult down = World.Raycast(new Vector3(probe.X, probe.Y, feet + 1.4f), new Vector3(probe.X, probe.Y, feet - 1.5f), IntersectFlags.Map, p);
+                    if (!down.DidHit) continue;
+                    float gz = down.HitPosition.Z;
+                    if (System.Math.Abs(gz - feet) > 1.2f) { why = "pas le même étage"; continue; }
+                    Vector3 g = new Vector3(probe.X, probe.Y, gz);
+                    int at = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, g.X, g.Y, g.Z + 1f);
+                    if (goingIn ? at != interiorHandle : at != 0) { why = "pas dans l'intérieur (" + at + " au lieu de " + interiorHandle + ")"; continue; }
+                    // room for his body there (doors are objects: an open door leaf must not stop him)
+                    if (World.RaycastCapsule(g + new Vector3(0, 0, 0.5f), g + new Vector3(0, 0, 1.6f), 0.3f, IntersectFlags.Map, p).DidHit) { why = "pas de place"; continue; }
+
+                    pushStart = 0;
+                    float heading = p.Heading;
+                    p.PositionNoOffset = g + new Vector3(0, 0, 0.05f);
+                    p.Heading = heading;
+                    Logger.Log("FranklinEmpire: passage " + (goingIn ? "vers l'intérieur" : "vers la rue") + " à " + g, 1);
+                    return true;
+                }
             }
-
-            foreach (float dist in new[] { 1.2f, 1.8f, 2.6f })
+            if (now >= nextPushLog)
             {
-                Vector3 probe = p.Position + fwd * dist;
-                float gz;
-                if (!World.GetGroundHeight(new Vector3(probe.X, probe.Y, feet + 1.6f), out gz, GetGroundHeightMode.Normal)) continue;
-                if (System.Math.Abs(gz - feet) > 1.2f) continue; // same floor, no stairs or drop
-                Vector3 g = new Vector3(probe.X, probe.Y, gz);
-                int at = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, g.X, g.Y, g.Z + 1f);
-                if (goingIn ? at != interiorHandle : at != 0) continue;
-                // room for his body there
-                if (World.RaycastCapsule(g + new Vector3(0, 0, 0.5f), g + new Vector3(0, 0, 1.6f), 0.3f, IntersectFlags.Map | IntersectFlags.Objects, p).DidHit) continue;
-
-                pushStart = 0;
-                float heading = p.Heading;
-                p.PositionNoOffset = g;
-                p.Heading = heading;
-                return true;
+                nextPushLog = now + 3000;
+                Logger.Log("FranklinEmpire: passage refusé à " + p.Position + " (" + why + ")", 1);
             }
             return false;
         }
+
+        private static int nextPushLog, nextNearLog;
 
         private static Color OwnerColor(Gang o)
         {
