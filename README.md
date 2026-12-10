@@ -46,7 +46,7 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 | Planque des Ballas (Vinewood) | Ballas | `jcstashhouse` | [JC's Stash House](https://www.gta5-mods.com/maps/mlo-jc-s-stash-house-fivem-sp) |
 | Concession de Simeon | Mafia arménienne | aucun (jeu de base) | — |
 | Bar des Lost (Paleto) | The Lost MC | `cclosp` | [Lost MC Bar Paleto](https://www.gta5-mods.com/maps/mlo-lost-mc-bar-paleto-bay-add-on-sp-fivem-altv) |
-| Yellow Jack Inn (Sandy Shores) | Rednecks | aucun (jeu de base) | — |
+
 | Planque de Mirror Park | Marabunta | `mirrorpark_hideout` | [Mirror Park Hideout](https://www.gta5-mods.com/maps/mlo-mirrorpark-hideout-add-on-sp-fivem) |
 | Avant-poste (Route 68) — labo | The Lost MC | `gang_hideout` | [Gang Outpost](https://www.gta5-mods.com/maps/gang-outpost-mlo-sp-fivem-alt-v) |
 | Labo de meth caché (Grapeseed) | Rednecks | `secret_meth` | [Secret Meth Lab](https://www.gta5-mods.com/maps/mlo-secret-meth-lab-addon-sp-fivem) |
@@ -59,20 +59,21 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 
 **Important :**
 - Dans le `setup2.xml` de chaque pack, mets `<order value="100" />` (au lieu de 2). Sinon les DLC de Rockstar remettent des murs invisibles dans les portes.
-### Lieux ajoutés le 10/12 (soir)
+### Lieux ajoutés le 10/12 (soir) — intérieurs gratuits, convertis pour le solo
+Uniquement des mappings (aucun lieu de l'histoire). Les intérieurs FiveM se convertissent avec `tools/RpfPack` (voir plus haut).
+
 | Lieu | Gang au départ | Source |
 |---|---|---|
-| Clinique de beuh de Legion (labo) | Families | [Legion Weed Clinic](https://www.gta5-mods.com/maps/mlo-legion-weed-clinic) — dossier `int_weed` (**pas dans le paquet**) |
-| Boutique de Mission Row (labo) | aucun | [Weed Shop](https://www.gta5-mods.com/maps/weedshop-sp-fivem) — dossier `weedshop` (**pas dans le paquet**, sans son fichier `v_res_picture_frame.yft`) |
-| Clubhouse des Lost (East Vinewood) | The Lost MC | jeu de base |
-| Caravane de Trevor (Sandy Shores) | Rednecks | jeu de base |
-| Ranch Madrazo | Vagos | jeu de base |
-| Vanilla Unicorn | Ballas | jeu de base |
-| Tequi-la-la | Mafia arménienne | jeu de base |
-| Labo de Trevor (Liquor Ace) | The Lost MC | jeu de base |
-| Usine de Murrieta (usine de Lester) | Marabunta | jeu de base |
-| Centre de recyclage (La Puerta) | Vagos | jeu de base |
+| Clinique de beuh de Legion (labo) | Families | [Legion Weed Clinic](https://www.gta5-mods.com/maps/mlo-legion-weed-clinic) — dossier `int_weed` |
+| Boutique de Mission Row (labo) | aucun | [Weed Shop](https://www.gta5-mods.com/maps/weedshop-sp-fivem) — dossier `weedshop` (sans `v_res_picture_frame.yft`) |
+| Planque de Morningwood (QG) | Mafia arménienne | [Small Hideout](https://forum.cfx.re/t/mlo-small-hideout-free/5401721) — `fe_smallhideout` |
+| Maison de Harmony (QG) | Rednecks | [mlo_drugshuis](https://github.com/Yours-Truely/mlo_drugshuis) — `fe_drugshuis` |
+| Planque du hacker | Kkangpae | [Hacker Hideout](https://forum.cfx.re/t/mlo-hacker-hideout-free/5405206) — `fe_hacker` |
+| Safe house d'Alta | Ballas | [safe_house_mlo](https://github.com/Bazsi0513/safe_house_mlo) — `fe_safehouse` |
+| Labo de la côte (Paleto) | The Lost MC | [AceMaps MethLab](https://github.com/AceMaps/MethLab) — `fe_acemeth` |
+| Entrepôt de Palmer-Taylor (labo) | Ballas | [Small Warehouse](https://forum.cfx.re/t/free-mlo-small-warehouse/5145185) — `fe_smallwarehouse` |
 
+Ces packs ne sont **pas dans le paquet** (pas d'accord de redistribution) : télécharge-les aux liens ci-dessus.
 - **N'installe pas** « 4x Drug Lab » ni « Enhanced Coke Lab » (plantage vers La Mesa), ni « Secret Mafia Base » (sa map ne se charge pas en solo), ni « Biker Mechanics Paleto » (remplace ~150 textures du DLC Bikers et entre en conflit avec le bar des Lost : bugs de textures).
 - Pour tout vérifier : appli Empire du téléphone → « Test : vérifier tous les lieux », puis lis `gangModData\Audit_lieux.txt`.
 - Un intérieur manquant n'empêche pas le jeu de marcher : la planque reste juste inaccessible.

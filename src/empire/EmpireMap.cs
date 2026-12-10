@@ -17,7 +17,7 @@ namespace GTA.GangAndTurfMod
     {
         public const string FILE_NAME = "EmpireMap";
         /// <summary>version of this config file (hideouts, interiors, settings)</summary>
-        public const int CURRENT_MAP_VERSION = 26;
+        public const int CURRENT_MAP_VERSION = 27;
         /// <summary>version of the territory layout. Only a change here re-deploys the AI gangs of an existing save.</summary>
         public const int TERRITORY_VERSION = 2;
 
@@ -285,20 +285,16 @@ namespace GTA.GangAndTurfMod
             // map.hideouts.Add(H("arm_mafiabase", "Elysian Island", "Mafia arménienne", HideoutSize.large, true, -81.8f, -2556.0f, 7.0f, "mlo", "Base secrète des docks"));
             // removed 2026-12-10 (interior never found in game): arm_port
             // removed 2026-12-10 (SLTH warehouse failed in game): arm_warehouse
-            map.hideouts.Add(H("arm_simeon", "Pillbox Hill", "Mafia arménienne", HideoutSize.large, true, -44.0f, -1097.0f, 26.4f, "mlo", "Concession de Simeon"));
+            // removed 2026-12-10 (user: no story places, only add-on mappings): arm_simeon (Simeon), red_yellowjack (Yellow Jack)
             map.hideouts.Add(H("lost_bar", "Paleto Bay", "The Lost MC", HideoutSize.large, true, -21.0f, 6477.0f, 31.0f, "mlo", "Bar des Lost"));
-            // removed 2026-12-10 (trailer pack failed in game)
-            map.hideouts.Add(H("red_yellowjack", "Sandy Shores", "Rednecks", HideoutSize.medium, true, 1986.0f, 3051.0f, 47.2f, "mlo", "Yellow Jack Inn"));
-            // map.hideouts.Add(H("red_trailer", "Alamo Sea", "Rednecks", HideoutSize.medium, true, 1431.3f, 4373.5f, 44.0f, "mlo", "Caravane de l'Alamo"));
             map.hideouts.Add(H("mar_mirror", "Mirror Park", "Marabunta Grande", HideoutSize.medium, true, 809.0f, -493.7f, 29.0f, "mlo", "Planque de Mirror Park"));
-            // third wave (2026-12-10): walk-in interiors of the base game
-            map.hideouts.Add(H("lost_clubhouse", "East Vinewood", "The Lost MC", HideoutSize.medium, false, 982.0f, -103.0f, 74.8f, "mlo", "Clubhouse des Lost"));
-            map.hideouts.Add(H("red_trevor", "Sandy Shores", "Rednecks", HideoutSize.small, false, 1973.0f, 3816.0f, 33.4f, "mlo", "Caravane de Trevor"));
-            map.hideouts.Add(H("vag_ranch", "Tataviam Mountains", "Vagos", HideoutSize.large, false, 1396.0f, 1141.0f, 114.3f, "mlo", "Ranch Madrazo"));
-            map.hideouts.Add(H("bal_unicorn", "Strawberry", "Ballas", HideoutSize.medium, false, 120.0f, -1290.0f, 29.3f, "mlo", "Vanilla Unicorn"));
-            map.hideouts.Add(H("arm_tequila", "West Vinewood", "Mafia arménienne", HideoutSize.medium, false, -562.0f, 282.0f, 83.0f, "mlo", "Tequi-la-la"));
-            foreach (string id in new[] { "vag_hideout", "kor_tuner", "bal_stash", "arm_simeon", "lost_bar", "red_yellowjack", "mar_mirror",
-                                          "lost_clubhouse", "red_trevor", "vag_ranch", "bal_unicorn", "arm_tequila" }) map.GetHideout(id).fixedOwner = true;
+            // third wave (2026-12-10): free FiveM interiors released by their authors on forum.cfx.re, converted for single player
+            map.hideouts.Add(H("arm_morningwood", "Morningwood", "Mafia arménienne", HideoutSize.large, true, -1449.5f, -386.4f, 37.1f, "mlo", "Planque de Morningwood"));
+            map.hideouts.Add(H("red_harmony", "Harmony", "Rednecks", HideoutSize.large, true, 473.6f, 2601.8f, 42.2f, "mlo", "Maison de Harmony"));
+            map.hideouts.Add(H("kor_hacker", "Grand Senora Desert", "Kkangpae", HideoutSize.medium, false, 1533.7f, 1728.5f, 108.9f, "mlo", "Planque du hacker"));
+            map.hideouts.Add(H("bal_safehouse", "Alta", "Ballas", HideoutSize.medium, false, 138.0f, -98.0f, 60.0f, "mlo", "Safe house d'Alta"));
+            foreach (string id in new[] { "vag_hideout", "kor_tuner", "bal_stash", "lost_bar", "mar_mirror",
+                                          "arm_morningwood", "red_harmony", "kor_hacker", "bal_safehouse" }) map.GetHideout(id).fixedOwner = true;
 
             AddDefaultInteriors(map);
             AddDefaultBuildings(map);
@@ -432,15 +428,13 @@ namespace GTA.GangAndTurfMod
             // third wave (2026-12-10): two downloaded weed shops (collisions checked: base names are the live ones)
             map.interiors.Add(Mlo("mlo_legionweed", "Clinique de beuh de Legion", 378.6f, -822.0f, 30.1f, "gta5-mods.com : [MLO] Legion Weed Clinic (Bamboozle)"));
             AddBoxed(map, "mlo_weedshop", "Boutique de Mission Row", 354.5f, -1017.3f, 29.5f, 340.0f, -1032.0f, 26.0f, 370.0f, -1002.0f, 36.0f, "gta5-mods.com : [MLO] Weed Shop (TheSupreme)");
-            // and walk-in interiors of the base game (no download, no collision risk); the game finds each one inside its box
-            AddBoxed(map, "mlo_lostclub", "Clubhouse des Lost", 982.0f, -103.0f, 74.8f, 962.0f, -125.0f, 70.0f, 1002.0f, -82.0f, 82.0f, "jeu de base : clubhouse des Lost, East Vinewood");
-            AddBoxed(map, "mlo_trevorlab", "Labo de Trevor", 1391.0f, 3608.0f, 38.9f, 1378.0f, 3594.0f, 33.0f, 1405.0f, 3622.0f, 44.0f, "jeu de base : labo de meth derrière le Liquor Ace");
-            AddBoxed(map, "mlo_trevortrailer", "Caravane de Trevor", 1973.0f, 3816.0f, 33.4f, 1962.0f, 3805.0f, 30.0f, 1984.0f, 3827.0f, 38.0f, "jeu de base : caravane de Trevor");
-            AddBoxed(map, "mlo_lester", "Usine de Murrieta", 707.0f, -965.0f, 30.4f, 688.0f, -990.0f, 26.0f, 730.0f, -940.0f, 42.0f, "jeu de base : usine de textile de Lester");
-            AddBoxed(map, "mlo_recycle", "Centre de recyclage", -598.0f, -1608.0f, 27.0f, -625.0f, -1640.0f, 22.0f, -570.0f, -1580.0f, 36.0f, "jeu de base : centre de recyclage de La Puerta");
-            AddBoxed(map, "mlo_ranch", "Ranch Madrazo", 1396.0f, 1141.0f, 114.3f, 1378.0f, 1122.0f, 109.0f, 1416.0f, 1162.0f, 124.0f, "jeu de base : ranch de Martin Madrazo");
-            AddBoxed(map, "mlo_unicorn", "Vanilla Unicorn", 120.0f, -1290.0f, 29.3f, 95.0f, -1312.0f, 25.0f, 138.0f, -1268.0f, 35.0f, "jeu de base : Vanilla Unicorn");
-            AddBoxed(map, "mlo_tequila", "Tequi-la-la", -562.0f, 282.0f, 83.0f, -580.0f, 262.0f, 77.0f, -543.0f, 302.0f, 92.0f, "jeu de base : Tequi-la-la");
+            // free FiveM interiors (forum.cfx.re, released free by their authors), converted with tools/RpfPack; positions read from their .ymap
+            map.interiors.Add(Mlo("mlo_morningwood", "Planque de Morningwood", -1449.5f, -386.4f, 37.1f, "forum.cfx.re : [MLO] Small Hideout [FREE]"));
+            map.interiors.Add(Mlo("mlo_harmony", "Maison de Harmony", 473.6f, 2601.8f, 42.2f, "forum.cfx.re / github Yours-Truely : mlo_drugshuis"));
+            map.interiors.Add(Mlo("mlo_hacker", "Planque du hacker", 1533.7f, 1728.5f, 108.9f, "forum.cfx.re : [MLO] Hacker Hideout [FREE]"));
+            AddBoxed(map, "mlo_safehouse", "Safe house d'Alta", 138.0f, -98.0f, 60.0f, 110.0f, -122.0f, 52.0f, 167.0f, -75.0f, 80.0f, "forum.cfx.re / github Bazsi0513 : safe_house_mlo");
+            map.interiors.Add(Mlo("mlo_acemeth", "Labo de la côte", 1420.6f, 6333.7f, 26.0f, "forum.cfx.re / github AceMaps : MethLab"));
+            map.interiors.Add(Mlo("mlo_quimii", "Entrepôt de Palmer-Taylor", 2458.0f, 1583.4f, 35.1f, "forum.cfx.re : [FREE] [MLO] Small Warehouse (Quimii)"));
         }
 
         private static InteriorDef Mlo(string id, string label, float x, float y, float z, string source)
@@ -523,11 +517,10 @@ namespace GTA.GangAndTurfMod
             B(map, "red_yellowjack", BuildingType.maison, "Yellow Jack Inn", 2, "mlo_yellowjack", Sets());
             // B(map, "red_trailer", BuildingType.caravane, "Caravane de l'Alamo", 2, "mlo_trailer", Sets());
             B(map, "mar_mirror", BuildingType.maison, "Planque de Mirror Park", 2, "mlo_mirror", Sets());
-            B(map, "lost_clubhouse", BuildingType.clubhouse, "Clubhouse des Lost", 2, "mlo_lostclub", Sets());
-            B(map, "red_trevor", BuildingType.caravane, "Caravane de Trevor", 1, "mlo_trevortrailer", Sets());
-            B(map, "vag_ranch", BuildingType.maison, "Ranch Madrazo", 3, "mlo_ranch", Sets());
-            B(map, "bal_unicorn", BuildingType.maison, "Vanilla Unicorn", 2, "mlo_unicorn", Sets());
-            B(map, "arm_tequila", BuildingType.maison, "Tequi-la-la", 2, "mlo_tequila", Sets());
+            B(map, "arm_morningwood", BuildingType.maison, "Planque de Morningwood", 3, "mlo_morningwood", Sets());
+            B(map, "red_harmony", BuildingType.maison, "Maison de Harmony", 3, "mlo_harmony", Sets());
+            B(map, "kor_hacker", BuildingType.maison, "Planque du hacker", 2, "mlo_hacker", Sets());
+            B(map, "bal_safehouse", BuildingType.maison, "Safe house d'Alta", 2, "mlo_safehouse", Sets());
         }
 
         /// <summary>
@@ -554,9 +547,8 @@ namespace GTA.GangAndTurfMod
             // third wave (2026-12-10)
             MloLab(map, "lab_legion", "Textile City", "Families", HideoutSize.small, 378.6f, -822.0f, 30.1f, "Clinique de beuh de Legion", "cannabis", 1, "mlo_legionweed");
             MloLab(map, "lab_weedshop", "Mission Row", "none", HideoutSize.small, 354.5f, -1017.3f, 29.5f, "Boutique de Mission Row", "cannabis", 0, "mlo_weedshop");
-            MloLab(map, "lab_trevor", "Sandy Shores", "The Lost MC", HideoutSize.small, 1391.0f, 3608.0f, 38.9f, "Labo de Trevor", "meth", 2, "mlo_trevorlab");
-            MloLab(map, "lab_lester", "Murrieta Heights", "Marabunta Grande", HideoutSize.medium, 707.0f, -965.0f, 30.4f, "Usine de Murrieta", "cocaine", 2, "mlo_lester");
-            MloLab(map, "lab_recycle", "La Puerta", "Vagos", HideoutSize.medium, -598.0f, -1608.0f, 27.0f, "Centre de recyclage", "meth", 2, "mlo_recycle");
+            MloLab(map, "lab_acemeth", "Paleto Cove", "The Lost MC", HideoutSize.small, 1420.6f, 6333.7f, 26.0f, "Labo de la côte", "meth", 2, "mlo_acemeth");
+            MloLab(map, "lab_quimii", "Palmer-Taylor Power Station", "Ballas", HideoutSize.medium, 2458.0f, 1583.4f, 35.1f, "Entrepôt de Palmer-Taylor", "meth", 2, "mlo_quimii");
 
             Lab(map, "lab_yellowjack", "Yellow Jack Inn", "The Lost MC", HideoutSize.small, 1996.4f, 3058.6f, 47.0f, "Cuisine derrière le Yellow Jack", "meth", 1, "");
             Lab(map, "lab_davisquartz", "Davis Quartz", "The Lost MC", HideoutSize.small, 2718.8f, 2807.2f, 36.3f, "Labo de la carrière", "meth", 2, "");
