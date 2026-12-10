@@ -9,7 +9,7 @@ namespace GTA.GangAndTurfMod
     /// <summary>
     /// Franklin : L'Empire — go fast, started from the Empire app.
     /// Drive a loaded car to a buyer at least 7 km away. A rival gang gives chase; the police do too once they have seen the car,
-    /// with roadblocks ahead. The buyer doesn't show up with the police around. The more damaged the car, the lower the pay.
+    /// with roadblocks ahead. The buyer doesn't show up with the police around.
     /// </summary>
     public static class EmpireGoFast
     {
@@ -68,7 +68,7 @@ namespace GTA.GangAndTurfMod
             if (why != null) { GTA.UI.Screen.ShowSubtitle(why, 4000); return; }
 
             Notification.Show(NotificationIcon.Lamar, "Lamar", "Go fast",
-                "La voiture est chargée. Amène-la à ~y~" + destName + "~s~ sans trop l'abîmer. Les ~r~" + rival.name + "~s~ sont au courant, et évite les flics.");
+                "La voiture est chargée. Amène-la à ~y~" + destName + "~s~. Les ~r~" + rival.name + "~s~ sont au courant, et évite les flics.");
             GTA.UI.Screen.ShowSubtitle("Monte dans la ~b~voiture~s~.", 6000);
         }
 
@@ -383,14 +383,9 @@ namespace GTA.GangAndTurfMod
 
         #region end
 
-        private static float RideCondition()
-        {
-            return System.Math.Max(0.5f, System.Math.Min(1f, ride.BodyHealth / 1000f));
-        }
-
         private static void Succeed()
         {
-            int pay = (int)(reward * RideCondition());
+            int pay = reward;
             string where = destName;
             Vehicle delivered = ride;
             Game.Player.Character.Task.LeaveVehicle();
@@ -446,9 +441,9 @@ namespace GTA.GangAndTurfMod
                 hud = new TextElement("", new Point((int)GTA.UI.Screen.Width / 2, 18), 0.42f, Color.FromArgb(255, 240, 200, 60)) { Alignment = Alignment.Center, Outline = true };
             }
             int left = System.Math.Max(0, (deadline - now) / 1000);
-            hud.Caption = string.Format("GO FAST · {0} · voiture {1} % · {2}:{3:00}",
+            hud.Caption = string.Format("GO FAST · {0} · {1}:{2:00}",
                 driving ? destName : loaded ? "remonte dans la voiture" : "monte dans la voiture",
-                (int)(System.Math.Max(0f, ride.BodyHealth) / 10f), left / 60, left % 60);
+                left / 60, left % 60);
             hud.Draw();
         }
     }

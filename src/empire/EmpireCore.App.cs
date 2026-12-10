@@ -203,7 +203,7 @@ namespace GTA.GangAndTurfMod
             }
             else
             {
-                var deliver = new NativeItem("Faire un go fast", "Livre une voiture chargée à plus de 7 km. Un gang rival te poursuit, et la police aussi si elle te repère. Plus la voiture est abîmée, moins ça paie.");
+                var deliver = new NativeItem("Faire un go fast", "Livre une voiture chargée à plus de 7 km. Un gang rival te poursuit, et la police aussi si elle te repère.");
                 deliver.Activated += (s, e) => { appMenu.Visible = false; EmpireGoFast.Start(); };
                 appMenu.Add(deliver);
             }
