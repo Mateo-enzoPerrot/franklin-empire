@@ -14,7 +14,8 @@ namespace GTA.GangAndTurfMod
     /// </summary>
     public static class PlaceAudit
     {
-        private enum Step { idle, travel, wait, check }
+        private enum Step { idle, travel, wait, settle, check }
+        private static bool collisionLoaded;
 
         private static Step step = Step.idle;
         private static List<HideoutDef> todo;
@@ -129,14 +130,27 @@ namespace GTA.GangAndTurfMod
                             spot = floor.HitPosition + new Vector3(0, 0, 0.3f);
                             break;
                         }
+                        // still frozen: Franklin only drops once the floor around him is really loaded
                         p.PositionNoOffset = spot;
-                        p.IsPositionFrozen = false;
                         insideZ = spot.Z;
-                        Function.Call(Hash.NEW_LOAD_SCENE_STOP);
-                        Function.Call(Hash.DO_SCREEN_FADE_IN, 250);
-                        stepUntil = now + 3000;
-                        step = Step.check;
+                        stepUntil = now + 8000;
+                        step = Step.settle;
                     }
+                    break;
+                }
+
+                case Step.settle:
+                {
+                    Vector3 here = p.Position;
+                    Function.Call(Hash.REQUEST_COLLISION_AT_COORD, here.X, here.Y, here.Z);
+                    bool loaded = Function.Call<bool>(Hash.HAS_COLLISION_LOADED_AROUND_ENTITY, p);
+                    if (!loaded && now < stepUntil) break;
+                    collisionLoaded = loaded;
+                    p.IsPositionFrozen = false;
+                    Function.Call(Hash.NEW_LOAD_SCENE_STOP);
+                    Function.Call(Hash.DO_SCREEN_FADE_IN, 250);
+                    stepUntil = now + 3000;
+                    step = Step.check;
                     break;
                 }
 
@@ -150,7 +164,7 @@ namespace GTA.GangAndTurfMod
                     if (inHandle == 0 && auditHandle != 0 && atHandle == auditHandle) inHandle = atHandle;
                     float drop = insideZ - p.Position.Z;
                     if (inHandle == 0) walkResult = "ÉCHEC : Franklin n'est pas dans un intérieur";
-                    else if (drop > 3f) walkResult = "ÉCHEC : Franklin tombe à travers le sol (" + drop.ToString("0") + " m)";
+                    else if (drop > 3f) walkResult = "ÉCHEC : Franklin tombe à travers le sol (" + drop.ToString("0") + " m" + (collisionLoaded ? ", sol pourtant chargé : pas de collision dans l'intérieur" : ", le sol n'a jamais fini de charger") + ")";
                     else walkResult = "ENTRÉE OK";
                     Check(h, mlo);
                     index++;
