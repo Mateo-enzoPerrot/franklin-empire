@@ -425,8 +425,25 @@ namespace GTA.GangAndTurfMod
         /// through the game's door system; a garage or shutter that does not move is taken away
         /// (no collision, invisible) so the way in is free
         /// </summary>
+        private bool baseInteriorsLoaded;
+
+        /// <summary>
+        /// base-game interiors that story mode keeps unloaded until a mission needs them:
+        /// Simeon's Premium Deluxe Motorsport (real showroom instead of the fake one)
+        /// </summary>
+        private void LoadBaseInteriors()
+        {
+            if (baseInteriorsLoaded) return;
+            baseInteriorsLoaded = true;
+            Function.Call(Hash.REQUEST_IPL, "shr_int");
+            Function.Call(Hash.REMOVE_IPL, "fakeint");
+            Function.Call(Hash.REQUEST_IPL, "shutter_open");
+            Logger.Log("FranklinEmpire: base interiors requested (shr_int)", 2);
+        }
+
         private void OpenMloDoors()
         {
+            LoadBaseInteriors();
             Ped player = MindControl.CurrentPlayerCharacter;
             if (player == null || !player.Exists()) return;
             Vector3 p = player.Position;
