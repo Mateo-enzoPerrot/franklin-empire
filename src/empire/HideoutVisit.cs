@@ -1218,7 +1218,13 @@ namespace GTA.GangAndTurfMod
                 if (pos.DistanceTo(managementPoint) < 1.8f)
                 {
                     GTA.UI.Screen.ShowHelpTextThisFrame("~INPUT_CONTEXT~ Gérer la planque");
-                    if (Game.IsControlJustPressed(Control.Context)) EmpireCore.instance.OpenPlayerHideoutMenu(this);
+                    if (Game.IsControlJustPressed(Control.Context))
+                    {
+                        // face the desk before working on its machine
+                        Vector3 d = managementPoint - pos;
+                        p.Heading = (float)(System.Math.Atan2(-d.X, d.Y) * 180.0 / System.Math.PI);
+                        EmpireCore.instance.OpenPlayerHideoutMenu(this);
+                    }
                 }
                 return;
             }

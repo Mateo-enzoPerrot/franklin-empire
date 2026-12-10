@@ -114,6 +114,7 @@ namespace GTA.GangAndTurfMod
             if (IsMenuOpen) return;
             phVisit = visit;
             RefreshPlayerHideoutMenu();
+            EmpireScreen.Mode = EmpireScreen.Device.desk; // the hideout's own machine, not the phone
             phMenu.Visible = true;
         }
 

@@ -125,6 +125,7 @@ namespace GTA.GangAndTurfMod
             if (!initialized) Init();
 
             pool.Process();
+            EmpireScreen.Draw();
             TickKeyboard();
 
             int now = Game.GameTime;
@@ -365,6 +366,7 @@ namespace GTA.GangAndTurfMod
                 MouseBehavior = MenuMouseBehavior.Disabled,
             };
             pool.Add(menu);
+            EmpireScreen.Register(menu);
             return menu;
         }
 
