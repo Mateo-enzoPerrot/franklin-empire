@@ -144,6 +144,15 @@ namespace GTA.GangAndTurfMod
                     Vector3 here = p.Position;
                     Function.Call(Hash.REQUEST_COLLISION_AT_COORD, here.X, here.Y, here.Z);
                     bool loaded = Function.Call<bool>(Hash.HAS_COLLISION_LOADED_AROUND_ENTITY, p);
+                    // the interior's own floor streams separately from the map: wait until the game has put Franklin
+                    // in the interior AND something solid is right under his feet
+                    if (auditHandle != 0)
+                    {
+                        Function.Call(Hash.PIN_INTERIOR_IN_MEMORY, auditHandle);
+                        bool placed = Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, p) == auditHandle;
+                        bool floorUnder = World.Raycast(here + new Vector3(0, 0, 0.2f), here - new Vector3(0, 0, 1.8f), IntersectFlags.Map, p).DidHit;
+                        loaded = loaded && placed && floorUnder;
+                    }
                     if (!loaded && now < stepUntil) break;
                     collisionLoaded = loaded;
                     p.IsPositionFrozen = false;
@@ -166,7 +175,7 @@ namespace GTA.GangAndTurfMod
                     if (inHandle == 0) walkResult = "ÉCHEC : Franklin n'est pas dans un intérieur";
                     else if (drop > 3f && auditHandle != 0 && atHandle == auditHandle && p.HeightAboveGround < 2f)
                         walkResult = "ENTRÉE OK";   // appeared a floor too high (basement, mezzanine) and landed inside the same interior
-                    else if (drop > 3f) walkResult ="ÉCHEC : Franklin tombe à travers le sol (" + drop.ToString("0") + " m" + (collisionLoaded ? ", sol pourtant chargé : pas de collision dans l'intérieur" : ", le sol n'a jamais fini de charger") + ")";
+                    else if (drop > 3f) walkResult ="ÉCHEC : Franklin tombe à travers le sol (" + drop.ToString("0") + " m" + (collisionLoaded ? ", alors que l'intérieur était prêt : sol de l'intérieur sans collision" : ", l'intérieur n'a jamais fini de charger en 12 s") + ")";
                     else walkResult = "ENTRÉE OK";
                     Check(h, mlo);
                     index++;
