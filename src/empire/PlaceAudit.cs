@@ -45,8 +45,32 @@ namespace GTA.GangAndTurfMod
             step = Step.travel;
         }
 
+        private static int autoStartAt = -1;
+        private static bool autoMode;
+        private static string FlagPath { get { return System.Windows.Forms.Application.StartupPath + "/gangModData/auto_audit.flag"; } }
+        private static string DonePath { get { return System.Windows.Forms.Application.StartupPath + "/gangModData/auto_audit.done"; } }
+
+        /// <summary>unattended test: when gangModData/auto_audit.flag exists, the tour starts by itself ~25 s after the game is playable</summary>
+        private static void TickAutoStart(int now)
+        {
+            if (Running || autoStartAt == -2) return;
+            if (autoStartAt == -1)
+            {
+                if (!File.Exists(FlagPath)) { autoStartAt = -2; return; }
+                autoStartAt = now + 25000;
+                return;
+            }
+            Ped p = Game.Player.Character;
+            if (now < autoStartAt || !p.Exists() || !Game.Player.CanControlCharacter || HideoutVisit.current != null) return;
+            try { File.Delete(FlagPath); } catch { }
+            autoStartAt = -2;
+            autoMode = true;
+            Start();
+        }
+
         public static void Tick(int now)
         {
+            TickAutoStart(now);
             if (!Running) return;
             Ped p = Game.Player.Character;
             if (!p.Exists()) return;
@@ -165,6 +189,11 @@ namespace GTA.GangAndTurfMod
                 File.WriteAllText(System.Windows.Forms.Application.StartupPath + "/gangModData/Audit_lieux.txt", report.ToString(), Encoding.UTF8);
             }
             catch (System.Exception e) { Logger.Log("FranklinEmpire: audit report not written: " + e.Message, 1); }
+            if (autoMode)
+            {
+                autoMode = false;
+                try { File.WriteAllText(DonePath, System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")); } catch { }
+            }
             GTA.UI.Screen.ShowSubtitle("~g~Audit terminé~s~ : " + okCount + "/" + todo.Count + " lieux OK. Rapport : gangModData\\Audit_lieux.txt", 8000);
         }
     }
