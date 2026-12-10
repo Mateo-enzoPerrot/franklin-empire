@@ -151,6 +151,7 @@ namespace GTA.GangAndTurfMod
             EmpireMissions.Tick(now);
             EmpireMoney.Tick(now);
             EmpireCalm.Tick(now);
+            PlaceAudit.Tick(now);
             if (now >= nextNativeLink) { nextNativeLink = now + 30000; EmpireNatives.Apply(); }
 
             GangWar fw = GangWarManager.instance.focusedWar;

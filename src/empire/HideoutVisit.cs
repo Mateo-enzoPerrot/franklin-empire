@@ -792,8 +792,12 @@ namespace GTA.GangAndTurfMod
             contentProps[c.index] = list;
         }
 
+        /// <summary>for now the interiors stay exactly as their authors made them: the mod adds no prop of its own</summary>
+        public static bool NoCustomProps = true;
+
         private Prop SpawnProp(string[] candidates, Vector3 pos, bool track, bool placeOnGround = true)
         {
+            if (NoCustomProps) return null;
             foreach (string name in candidates)
             {
                 Model m = new Model(name);

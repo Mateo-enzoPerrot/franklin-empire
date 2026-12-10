@@ -1,0 +1,171 @@
+using GTA.Math;
+using GTA.Native;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+
+namespace GTA.GangAndTurfMod
+{
+    /// <summary>
+    /// Franklin : L'Empire — test tour of every hideout and lab.
+    /// Franklin is taken to each place in turn; the game checks that the interior is loaded at the right building,
+    /// that the entrance (and its map ping) is at that building, and how many ways lead in.
+    /// Result: gangModData/Audit_lieux.txt. Franklin is brought back where he started.
+    /// </summary>
+    public static class PlaceAudit
+    {
+        private enum Step { idle, travel, wait, check }
+
+        private static Step step = Step.idle;
+        private static List<HideoutDef> todo;
+        private static int index, stepUntil;
+        private static Vector3 startPos;
+        private static float startHeading;
+        private static StringBuilder report;
+        private static int okCount;
+
+        public static bool Running { get { return step != Step.idle; } }
+
+        public static void Start()
+        {
+            if (Running || HideoutManager.instance == null || HideoutVisit.current != null) return;
+            Ped p = Game.Player.Character;
+            startPos = p.Position;
+            startHeading = p.Heading;
+            todo = new List<HideoutDef>(HideoutManager.instance.Map.hideouts);
+            index = 0;
+            okCount = 0;
+            report = new StringBuilder();
+            report.AppendLine("Franklin : L'Empire — audit des lieux (" + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm") + ")");
+            report.AppendLine("Pour chaque lieu : intérieur chargé ? sol de l'intérieur ? entrée (= ping) près du bâtiment ? portes qui mènent dedans ?");
+            report.AppendLine();
+            p.IsInvincible = true;
+            Game.Player.WantedLevel = 0;
+            GTA.UI.Screen.ShowSubtitle("~y~Audit des lieux~s~ : ne touche à rien, Franklin fait le tour (" + todo.Count + " lieux).", 6000);
+            step = Step.travel;
+        }
+
+        public static void Tick(int now)
+        {
+            if (!Running) return;
+            Ped p = Game.Player.Character;
+            if (!p.Exists()) return;
+            Game.Player.WantedLevel = 0;
+
+            if (index >= todo.Count) { Finish(); return; }
+            HideoutDef h = todo[index];
+            InteriorDef mlo = HideoutManager.instance.Map.GetInterior(h.interiorId);
+            Vector3 target = mlo != null ? mlo.position : h.position;
+
+            switch (step)
+            {
+                case Step.travel:
+                    if (p.IsInVehicle()) p.Task.LeaveVehicle(LeaveVehicleFlags.WarpOut);
+                    // stand a little above the entrance so the street and the building stream in
+                    p.PositionNoOffset = h.position + new Vector3(0, 0, 1f);
+                    Function.Call(Hash.REQUEST_COLLISION_AT_COORD, target.X, target.Y, target.Z);
+                    Function.Call(Hash.NEW_LOAD_SCENE_START_SPHERE, target.X, target.Y, target.Z, 60f, 0);
+                    GTA.UI.Screen.ShowSubtitle("~y~Audit~s~ " + (index + 1) + "/" + todo.Count + " : " + h.label, 8000);
+                    stepUntil = now + 9000;
+                    step = Step.wait;
+                    break;
+
+                case Step.wait:
+                    if (mlo != null)
+                    {
+                        int handle = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, target.X, target.Y, target.Z);
+                        if (handle != 0) Function.Call(Hash.PIN_INTERIOR_IN_MEMORY, handle);
+                        bool ready = handle != 0 && Function.Call<bool>(Hash.IS_INTERIOR_READY, handle);
+                        if (ready && now > stepUntil - 5000) { step = Step.check; break; }
+                    }
+                    if (now >= stepUntil) step = Step.check;
+                    break;
+
+                case Step.check:
+                    Function.Call(Hash.NEW_LOAD_SCENE_STOP);
+                    Check(h, mlo);
+                    index++;
+                    step = Step.travel;
+                    break;
+            }
+        }
+
+        private static void Check(HideoutDef h, InteriorDef mlo)
+        {
+            var problems = new List<string>();
+            var facts = new List<string>();
+
+            if (mlo == null)
+            {
+                problems.Add("aucun intérieur défini");
+            }
+            else
+            {
+                Vector3 c = mlo.position;
+                int handle = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, c.X, c.Y, c.Z);
+                bool ready = handle != 0 && Function.Call<bool>(Hash.IS_INTERIOR_READY, handle);
+                if (handle == 0) problems.Add("INTÉRIEUR ABSENT au point prévu (pack pas chargé, ou mauvaise position)");
+                else if (!ready) problems.Add("intérieur trouvé mais pas prêt (chargement incomplet)");
+                else facts.Add("intérieur OK");
+
+                // a floor inside the interior, close to the expected height
+                RaycastResult down = World.Raycast(c + new Vector3(0, 0, 1.5f), c - new Vector3(0, 0, 4f), IntersectFlags.Map);
+                if (!down.DidHit) problems.Add("pas de sol dans l'intérieur (map pas générée ?)");
+                else facts.Add("sol à " + down.HitPosition.Z.ToString("0.0") + " (prévu ~" + c.Z.ToString("0.0") + ")");
+
+                // the building itself: walls around the interior centre
+                int walls = 0;
+                for (int a = 0; a < 360; a += 45)
+                {
+                    double r = a * System.Math.PI / 180;
+                    Vector3 from = c + new Vector3(0, 0, 0.8f);
+                    Vector3 to = from + new Vector3((float)System.Math.Cos(r) * 25f, (float)System.Math.Sin(r) * 25f, 0);
+                    if (World.Raycast(from, to, IntersectFlags.Map).DidHit) walls++;
+                }
+                if (walls < 4) problems.Add("presque pas de murs autour de l'intérieur (" + walls + "/8) : bâtiment manquant ?");
+                else facts.Add("murs " + walls + "/8");
+
+                // entrance (= map ping) close to the building
+                float d = h.position.DistanceTo2D(c);
+                if (d > 40f) problems.Add("ENTRÉE/PING LOIN du bâtiment : " + d.ToString("0") + " m");
+                else facts.Add("entrée à " + d.ToString("0") + " m du centre (" + (h.entrySource == "" ? "pas encore placée" : h.entrySource) + ")");
+
+                List<DoorFinder.DoorFront> ways = HideoutManager.MloDoorways(mlo, true);
+                int doors = ways.FindAll(w => w.doorModel != 0).Count;
+                if (ways.Count == 0) problems.Add("AUCUNE porte ni ouverture vers l'intérieur trouvée");
+                else facts.Add(ways.Count + " accès (" + doors + " portes, " + (ways.Count - doors) + " ouvertures)");
+
+                string zoneHere = HideoutManager.ZoneNameAt(c);
+                facts.Add("quartier du jeu : " + zoneHere);
+            }
+
+            if (problems.Count == 0) okCount++;
+            report.AppendLine((problems.Count == 0 ? "OK      " : "PROBLÈME") + "  " + h.id.PadRight(16) + h.label + "  [" + h.interiorId + "]");
+            foreach (string s in problems) report.AppendLine("          ! " + s);
+            report.AppendLine("          " + string.Join(" · ", facts));
+            report.AppendLine("          intérieur prévu " + (mlo != null ? Fmt(mlo.position) : "-") + "   entrée/ping " + Fmt(h.position));
+            report.AppendLine();
+        }
+
+        private static string Fmt(Vector3 v)
+        {
+            return "(" + v.X.ToString("0.0") + ", " + v.Y.ToString("0.0") + ", " + v.Z.ToString("0.0") + ")";
+        }
+
+        private static void Finish()
+        {
+            Ped p = Game.Player.Character;
+            p.PositionNoOffset = startPos;
+            p.Heading = startHeading;
+            p.IsInvincible = false;
+            step = Step.idle;
+            report.Insert(0, "Résultat : " + okCount + " / " + todo.Count + " lieux sans problème\r\n\r\n");
+            try
+            {
+                File.WriteAllText(System.Windows.Forms.Application.StartupPath + "/gangModData/Audit_lieux.txt", report.ToString(), Encoding.UTF8);
+            }
+            catch (System.Exception e) { Logger.Log("FranklinEmpire: audit report not written: " + e.Message, 1); }
+            GTA.UI.Screen.ShowSubtitle("~g~Audit terminé~s~ : " + okCount + "/" + todo.Count + " lieux OK. Rapport : gangModData\\Audit_lieux.txt", 8000);
+        }
+    }
+}

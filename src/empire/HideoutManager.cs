@@ -322,7 +322,7 @@ namespace GTA.GangAndTurfMod
             return i != null && i.inPlace;
         }
 
-        private static string ZoneNameAt(Vector3 pos)
+        internal static string ZoneNameAt(Vector3 pos)
         {
             return ZoneManager.LegacyGetZoneName(World.GetZoneDisplayName(pos));
         }
@@ -556,7 +556,7 @@ namespace GTA.GangAndTurfMod
         /// ways into an add-on MLO: door objects with the interior right behind them, then open doorways
         /// (a free passage from the street into the interior, same floor level)
         /// </summary>
-        private static List<DoorFinder.DoorFront> MloDoorways(InteriorDef mlo, bool wide)
+        internal static List<DoorFinder.DoorFront> MloDoorways(InteriorDef mlo, bool wide)
         {
             var result = new List<DoorFinder.DoorFront>();
             int handle = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, mlo.position.X, mlo.position.Y, mlo.position.Z);

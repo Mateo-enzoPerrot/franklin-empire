@@ -217,6 +217,10 @@ namespace GTA.GangAndTurfMod
             RefreshBagMenu();
             appMenu.AddSubMenu(bagMenu).Title = "Mon sac";
 
+            var audit = new NativeItem("~y~Test : vérifier tous les lieux", "Franklin fait le tour des planques et labos (environ 2 minutes, ne touche à rien). Le rapport est écrit dans gangModData\\Audit_lieux.txt.");
+            audit.Activated += (s, e) => { appMenu.Visible = false; PlaceAudit.Start(); };
+            appMenu.Add(audit);
+
             var full = new NativeItem("Gestion complète", "Le menu complet de l'Empire (touche " + ModOptions.instance.openGangMenuKey + ").");
             full.Activated += (s, e) => { appMenu.Visible = false; RefreshMainMenu(); mainMenu.Visible = true; };
             appMenu.Add(full);

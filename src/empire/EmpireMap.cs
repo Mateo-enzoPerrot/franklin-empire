@@ -17,7 +17,7 @@ namespace GTA.GangAndTurfMod
     {
         public const string FILE_NAME = "EmpireMap";
         /// <summary>version of this config file (hideouts, interiors, settings)</summary>
-        public const int CURRENT_MAP_VERSION = 14;
+        public const int CURRENT_MAP_VERSION = 15;
         /// <summary>version of the territory layout. Only a change here re-deploys the AI gangs of an existing save.</summary>
         public const int TERRITORY_VERSION = 2;
 
@@ -272,7 +272,7 @@ namespace GTA.GangAndTurfMod
             // these two sit on add-on MLO interiors (mods/update/x64/dlcpacks): the entrance starts on the building and moves to its door in game
             map.hideouts.Add(H("fam_strawberry", "Strawberry", "Families", HideoutSize.medium, false, -26.96f, -1403.19f, 29.5f, "mlo", "Entrepôt de Strawberry"));
             map.hideouts.Add(H("fam_davis", "Davis", "Families", HideoutSize.small, false, 80.65f, -1963.42f, 20.2f, "mlo", "Maison de Grove Street"));
-            map.hideouts.Add(H("fam_motel", "Davis", "Families", HideoutSize.medium, false, 240.0f, -1804.0f, 29.0f, "mlo", "Motel de Davis"));
+            map.hideouts.Add(H("fam_motel", "Rancho", "Families", HideoutSize.medium, false, 374.8f, -1800.0f, 29.2f, "mlo", "Motel de Rancho"));
 
             // gangs' own add-on buildings (third pack), owned by their gang whatever the territory
             map.hideouts.Add(H("vag_hideout", "Rancho", "Vagos", HideoutSize.medium, true, 438.5f, -1890.8f, 31.0f, "mlo", "QG des Vagos"));
@@ -366,9 +366,9 @@ namespace GTA.GangAndTurfMod
             map.interiors.Add(Mlo("mlo_weedlab", "Labo de beuh caché", 1149.10f, -1657.95f, 37.20f, "gta5-mods.com : [MLO] Hidden Weed Lab (mineride)"));
             map.interiors.Add(Mlo("mlo_outpost", "Avant-poste", 173.70f, 2790.50f, 47.10f, "gta5-mods.com : [MLO] Gang Outpost (United_Place)"));
             // the motel only ships its single-player archive: the game finds the exact interior inside this box the first time Franklin comes near
-            var motel = Mlo("mlo_motel", "Motel des Crips", 240.0f, -1804.0f, 31.0f, "gta5-mods.com : [MLO] Crips Gang Motel (Adis12)");
-            motel.searchMin = new Vector3(80.7f, -1817.0f, 28.2f);
-            motel.searchMax = new Vector3(401.4f, -1791.2f, 35.3f);
+            var motel = Mlo("mlo_motel", "Motel des Crips", 374.8f, -1800.0f, 29.2f, "gta5-mods.com : [MLO] Crips Gang Motel (Adis12)");
+            motel.searchMin = new Vector3(345.0f, -1830.0f, 26.0f);
+            motel.searchMax = new Vector3(405.0f, -1770.0f, 38.0f);
             map.interiors.Add(motel);
 
             // third pack: one building per gang that had none
@@ -457,7 +457,7 @@ namespace GTA.GangAndTurfMod
                 T("walls_02", 3), T("furnishings_01", 3));
             B(map, "fam_strawberry", BuildingType.entrepot, "Entrepôt des Families", 2, "mlo_families", Sets());
             B(map, "fam_davis", BuildingType.maison, "Maison de Grove Street", 2, "mlo_grove", Sets());
-            B(map, "fam_motel", BuildingType.maison, "Motel de Davis", 2, "mlo_motel", Sets());
+            B(map, "fam_motel", BuildingType.maison, "Motel de Rancho", 2, "mlo_motel", Sets());
             B(map, "vag_hideout", BuildingType.maison, "QG des Vagos", 3, "mlo_pvagos", Sets());
             B(map, "kor_tuner", BuildingType.garage, "Garage de Little Seoul", 3, "mlo_tuner", Sets());
             B(map, "bal_stash", BuildingType.garage, "Planque des Ballas", 2, "mlo_jcstash", Sets());
