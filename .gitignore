@@ -1,6 +1,6 @@
 bin/
 obj/
-libs/*.dll
+**/libs/*.dll
 upstream/
 *.user
 .vs/
