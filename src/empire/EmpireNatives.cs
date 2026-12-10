@@ -22,7 +22,7 @@ namespace GTA.GangAndTurfMod
             { "Mafia arménienne", "AMBIENT_GANG_ARMENIAN" },
         };
 
-        private const int COMPANION = 0, RESPECT = 1, DISLIKE = 4;
+        private const int COMPANION = 0, RESPECT = 1, NEUTRAL = 3, DISLIKE = 4;
 
         private static int H(string name) { return Function.Call<int>(Hash.GET_HASH_KEY, name); }
 
@@ -48,7 +48,9 @@ namespace GTA.GangAndTurfMod
                 foreach (Gang other in GangManager.instance.gangData.gangs)
                 {
                     if (other == g) continue;
-                    Both(DISLIKE, n, other.relGroup.Hash);        // rivals of that gang
+                    // rivals of that gang: calm in the street, enemies only while their gangs are at war or angry
+                    bool fighting = GangWarManager.instance != null && GangWarManager.instance.AreGangsCurrentlyFightingEachOther(g, other);
+                    Both(fighting || EmpireCalm.IsAngry(g) || EmpireCalm.IsAngry(other) ? DISLIKE : NEUTRAL, n, other.relGroup.Hash);
                 }
 
                 if (g.isPlayerOwned) Both(RESPECT, n, playerGroup); // Franklin's own street gang respects him

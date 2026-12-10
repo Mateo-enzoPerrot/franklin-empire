@@ -159,6 +159,14 @@ namespace GTA.GangAndTurfMod
         /// <param name="aggrLevel"></param>
         public void SetGangRelationsAccordingToAggrLevel(ModOptions.GangMemberAggressivenessMode aggrLevel)
         {
+            // FranklinEmpire: gangs only fight in wars (or when attacked, see EmpireCalm)
+            if (EmpireCalm.Active) aggrLevel = ModOptions.GangMemberAggressivenessMode.defensive;
+            SetGangRelationsCore(aggrLevel);
+            EmpireCalm.ApplyProvocations();
+        }
+
+        private void SetGangRelationsCore(ModOptions.GangMemberAggressivenessMode aggrLevel)
+        {
             Relationship targetRelationLevel = Relationship.Hate;
             
             switch (aggrLevel)
@@ -307,7 +315,7 @@ namespace GTA.GangAndTurfMod
         {
             Relationship targetRelationLevel = Relationship.Hate;
 
-            switch (ModOptions.instance.gangMemberAggressiveness)
+            switch (EmpireCalm.Active ? ModOptions.GangMemberAggressivenessMode.defensive : ModOptions.instance.gangMemberAggressiveness)
             {
                 case ModOptions.GangMemberAggressivenessMode.veryAgressive:
                     targetRelationLevel = Relationship.Hate;
@@ -341,11 +349,8 @@ namespace GTA.GangAndTurfMod
                         gangRelGroup.SetRelationshipBetweenGroups(playerCharRelGroup, Relationship.Hate, true);
                     }
                 }
-                else
-                {
-
-                }
             }
+            EmpireCalm.ApplyProvocations();
         }
 
         public void SetCopRelations(bool hate)

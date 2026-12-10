@@ -20,6 +20,9 @@ namespace GTA.GangAndTurfMod
             public Vector3 toDoor;
             public bool wide;
             public float distance;
+            /// <summary>the door object itself (zero for an open doorway): model and centre, to find it again once re-streamed</summary>
+            public int doorModel;
+            public Vector3 doorCentre;
         }
 
         /// <summary>
@@ -99,7 +102,8 @@ namespace GTA.GangAndTurfMod
                     front = good;
                     if (result.Exists(r => r.position.DistanceTo2D(front) < 3f)) continue;
 
-                    result.Add(new DoorFront { position = front, toDoor = normal * -side, wide = wideDoor && !personDoor, distance = front.DistanceTo2D(centre) });
+                    result.Add(new DoorFront { position = front, toDoor = normal * -side, wide = wideDoor && !personDoor, distance = front.DistanceTo2D(centre),
+                                               doorModel = prop.Model.Hash, doorCentre = doorCentre });
                 }
             }
 

@@ -440,6 +440,10 @@ namespace GTA.GangAndTurfMod
         /// <returns></returns>
         public bool ShouldStartFights()
         {
+            // FranklinEmpire: in the street only a gang that was attacked fights; everyone fights in its wars
+            if (EmpireCalm.Active)
+                return EmpireCalm.IsAngry(myGang) ||
+                       (GangWarManager.instance.focusedWar != null && GangWarManager.instance.focusedWar.IsGangFightingInThisWar(myGang));
             return (ModOptions.instance.gangMemberAggressiveness !=
                     ModOptions.GangMemberAggressivenessMode.defensive ||
                     (GangWarManager.instance.focusedWar != null && (GangWarManager.instance.focusedWar.IsGangFightingInThisWar(myGang))));

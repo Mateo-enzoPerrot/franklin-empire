@@ -155,6 +155,11 @@ namespace GTA.GangAndTurfMod
                 LocateBoxedInteriors();
                 TryPlaceEntriesAtDoors();
             }
+            if (now >= nextDoorOpen)
+            {
+                nextDoorOpen = now + 500;
+                OpenMloDoors();
+            }
 
             if (mapDirty)
             {
@@ -411,6 +416,48 @@ namespace GTA.GangAndTurfMod
         #region entrances at real doors
 
         private readonly HashSet<string> doorSearched = new HashSet<string>();
+        private int nextDoorOpen;
+        /// <summary>door objects already opened, by their current entity handle (a re-streamed door gets a new handle and is opened again)</summary>
+        private readonly HashSet<int> openedDoors = new HashSet<int>();
+
+        /// <summary>
+        /// the doors of real-building hideouts are always open when Franklin comes near: unlocked and held open
+        /// through the game's door system; a garage or shutter that does not move is taken away
+        /// (no collision, invisible) so the way in is free
+        /// </summary>
+        private void OpenMloDoors()
+        {
+            Ped player = MindControl.CurrentPlayerCharacter;
+            if (player == null || !player.Exists()) return;
+            Vector3 p = player.Position;
+
+            foreach (var kv in DoorsNear)
+            {
+                for (int i = 0; i < kv.Value.Count; i++)
+                {
+                    DoorFinder.DoorFront d = kv.Value[i];
+                    if (d.doorModel == 0 || d.doorCentre.DistanceTo(p) > 35f) continue;
+                    int obj = Function.Call<int>(Hash.GET_CLOSEST_OBJECT_OF_TYPE, d.doorCentre.X, d.doorCentre.Y, d.doorCentre.Z, 2.5f, d.doorModel, false, false, false);
+                    if (obj == 0 || openedDoors.Contains(obj)) continue;
+                    openedDoors.Add(obj);
+
+                    Vector3 at = Function.Call<Vector3>(Hash.GET_ENTITY_COORDS, obj, false);
+                    int doorHash = Function.Call<int>(Hash.GET_HASH_KEY, "fe_door_" + kv.Key + "_" + i);
+                    if (!Function.Call<bool>(Hash.IS_DOOR_REGISTERED_WITH_SYSTEM, doorHash))
+                        Function.Call(Hash.ADD_DOOR_TO_SYSTEM, doorHash, d.doorModel, at.X, at.Y, at.Z, false, false, false);
+                    Function.Call(Hash.DOOR_SYSTEM_SET_DOOR_STATE, doorHash, 0, false, true);          // unlocked: it can be pushed
+                    if (d.wide)
+                    {
+                        Function.Call(Hash.DOOR_SYSTEM_SET_HOLD_OPEN, doorHash, true);
+                        Function.Call(Hash.DOOR_SYSTEM_SET_OPEN_RATIO, doorHash, 1.0f, false, true);   // garages roll up
+                        // a shutter that is only a decoration never opens: take it away so the way in is free
+                        Function.Call(Hash.SET_ENTITY_COLLISION, obj, false, false);
+                        Function.Call(Hash.SET_ENTITY_VISIBLE, obj, false, false);
+                    }
+                    Logger.Log("FranklinEmpire: opened " + (d.wide ? "garage door" : "door") + " of " + kv.Key, 3);
+                }
+            }
+        }
         /// <summary>the real doors found around each hideout this session (any of them lets Franklin in)</summary>
         public static readonly Dictionary<string, List<DoorFinder.DoorFront>> DoorsNear = new Dictionary<string, List<DoorFinder.DoorFront>>();
 
@@ -435,7 +482,9 @@ namespace GTA.GangAndTurfMod
                 if (mloDef != null && mloDef.inPlace)
                 {
                     // add-on MLO: only the doors (or open doorways) that really lead into the interior
-                    List<DoorFinder.DoorFront> ways = MloDoorways(mloDef, wide);
+                    // garage and roll-up doors count too: only doors with the interior right behind them are kept
+                    List<DoorFinder.DoorFront> ways = MloDoorways(mloDef, true);
+                    Logger.Log("FranklinEmpire: hideout " + h.id + " ways in: " + ways.Count + " (" + ways.FindAll(w => w.doorModel != 0).Count + " door objects)", 2);
                     DoorsNear[h.id] = ways;
                     bool userPlaced = h.entrySource == "placeeParToi";
                     if (ways.Count > 0 && !userPlaced && !ways.Exists(w => w.position.DistanceTo2D(h.position) < 1.5f))
