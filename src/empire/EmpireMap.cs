@@ -17,7 +17,7 @@ namespace GTA.GangAndTurfMod
     {
         public const string FILE_NAME = "EmpireMap";
         /// <summary>version of this config file (hideouts, interiors, settings)</summary>
-        public const int CURRENT_MAP_VERSION = 21;
+        public const int CURRENT_MAP_VERSION = 22;
         /// <summary>version of the territory layout. Only a change here re-deploys the AI gangs of an existing save.</summary>
         public const int TERRITORY_VERSION = 2;
 
@@ -272,6 +272,8 @@ namespace GTA.GangAndTurfMod
             // these two sit on add-on MLO interiors (mods/update/x64/dlcpacks): the entrance starts on the building and moves to its door in game
             map.hideouts.Add(H("fam_strawberry", "Strawberry", "Families", HideoutSize.medium, false, -26.96f, -1403.19f, 29.5f, "mlo", "Entrepôt de Strawberry"));
             map.hideouts.Add(H("fam_davis", "Davis", "Families", HideoutSize.small, false, 80.65f, -1963.42f, 20.2f, "mlo", "Maison de Grove Street"));
+            // FiveM MLO converted to a story-mode pack with tools/RpfPack
+            map.hideouts.Add(H("fam_basement", "Chamberlain Hills", "Families", HideoutSize.medium, false, -209.0f, -1617.0f, 33.6f, "mlo", "Sous-sol de Chamberlain"));
             // removed 2026-12-10 (motel never usable in game): map.hideouts.Add(H("fam_motel", "Rancho", "Families", HideoutSize.medium, false, 374.8f, -1800.0f, 29.2f, "mlo", "Motel de Rancho"));
 
             // gangs' own add-on buildings (third pack), owned by their gang whatever the territory
@@ -385,6 +387,10 @@ namespace GTA.GangAndTurfMod
             // fourth pack (positions read from the .ymap files)
             map.interiors.Add(Mlo("mlo_mafiabase", "Base secrète des docks", -81.8f, -2556.0f, 7.5f, "gta5-mods.com : [MLO] Secret Weed Plantation / Secret Mafia Base (MrTrue)"));
             // base-game interior (no pack): Simeon's Premium Deluxe Motorsport, the Armenian mob's front
+            var basement = Mlo("mlo_basement", "Sous-sol de Chamberlain", -209.0f, -1617.0f, 33.6f, "gta5-mods.com : [MLO] Grove Street Gang Basement (Western_), version FiveM convertie");
+            basement.searchMin = new Vector3(-216.5f, -1627.0f, 30.0f);
+            basement.searchMax = new Vector3(-201.5f, -1607.0f, 37.0f);
+            map.interiors.Add(basement);
             var simeon = Mlo("mlo_simeon", "Concession de Simeon", -44.0f, -1097.0f, 27.3f, "jeu de base : Premium Deluxe Motorsport");
             simeon.searchMin = new Vector3(-62.0f, -1118.0f, 25.0f);
             simeon.searchMax = new Vector3(-24.0f, -1084.0f, 32.0f);
@@ -482,6 +488,7 @@ namespace GTA.GangAndTurfMod
             B(map, "vag_hideout", BuildingType.maison, "QG des Vagos", 3, "mlo_pvagos", Sets());
             B(map, "kor_tuner", BuildingType.garage, "Garage de Little Seoul", 3, "mlo_tuner", Sets());
             B(map, "bal_stash", BuildingType.garage, "Planque des Ballas", 2, "mlo_jcstash", Sets());
+            B(map, "fam_basement", BuildingType.maison, "Sous-sol de Chamberlain", 2, "mlo_basement", Sets());
             B(map, "arm_simeon", BuildingType.entrepot, "Concession de Simeon", 3, "mlo_simeon", Sets());
             // B(map, "arm_mafiabase", BuildingType.entrepot, "Base secrète des docks", 3, "mlo_mafiabase", Sets());
             B(map, "lost_bar", BuildingType.clubhouse, "Bar des Lost", 3, "mlo_lostbar", Sets());

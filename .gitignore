@@ -5,3 +5,5 @@ upstream/
 *.user
 .vs/
 *.log
+tools/RpfPack/bin/
+tools/RpfPack/obj/

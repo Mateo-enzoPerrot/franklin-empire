@@ -40,6 +40,7 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 |---|---|---|---|
 | QG de Strawberry | Families | `gcom_families_free` | [Davis Gang Interior](https://www.gta5-mods.com/maps/mlo-davis-gang-interior-add-on-fivem-sp) |
 | Maison de Grove Street | Families | `gcom_ballas_gang` | [Ballas Gang House](https://www.gta5-mods.com/maps/mlo-ballas-gang-house-add-on-fivem-sp-damax_xy) |
+| Sous-sol de Chamberlain | Families | `western_family` (FiveM converti, **pas dans le paquet**) | [Grove Street Gang Basement](https://www.gta5-mods.com/maps/mlo-grove-street-gang-basement) |
 | QG des Vagos (Rancho) | Vagos | `pvagos` | [Vagos Hideout](https://www.gta5-mods.com/maps/mlo-vagos-hideout-add-on-sp-fivem-ragemp-alt-v) |
 | Garage de Little Seoul | Kkangpae | `joes_small_tuner_sp` | [Small Tuner Little Seoul](https://www.gta5-mods.com/maps/mlo-small-tuner-little-seoul-ragemp-fivem) |
 | Planque des Ballas (Vinewood) | Ballas | `jcstashhouse` | [JC's Stash House](https://www.gta5-mods.com/maps/mlo-jc-s-stash-house-fivem-sp) |
@@ -56,6 +57,17 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 - **N'installe pas** « 4x Drug Lab » ni « Enhanced Coke Lab » (plantage vers La Mesa), ni « Secret Mafia Base » (sa map ne se charge pas en solo).
 - Pour tout vérifier : appli Empire du téléphone → « Test : vérifier tous les lieux », puis lis `gangModData\Audit_lieux.txt`.
 - Un intérieur manquant n'empêche pas le jeu de marcher : la planque reste juste inaccessible.
+
+## Convertir un intérieur FiveM pour le mode histoire
+
+`tools\RpfPack` crée un pack solo (`dlc.rpf`) à partir des fichiers d'un intérieur FiveM (dossier `stream`) :
+
+1. Prépare un dossier : `content.xml` + `setup2.xml` (copiés d'un pack qui marche, avec le nouveau nom), puis
+   `x64\levels\gta5\<nom>.rpf\` (les `.ydr .ybn .ytd`) et `x64\levels\gta5\<nom>_metadata.rpf\` (les `.ymap .ytyp _manifest.ymf`).
+2. `dotnet run --project tools\RpfPack -- build <dossier> dlc.rpf`
+3. Mets `dlc.rpf` dans `mods\update\x64\dlcpacks\<nom>\` et ajoute `<Item>dlcpacks:/<nom>/</Item>` à `update.rpf\common\data\dlclist.xml`.
+
+`RpfPack inspect <fichier.rpf>` liste le contenu d'une archive.
 
 ## Compiler le mod
 
