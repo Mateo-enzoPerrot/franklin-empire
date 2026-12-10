@@ -136,7 +136,9 @@ namespace GTA.GangAndTurfMod
             {
                 // add-on MLO: an invisible wall can block its doorway; pushing against it with the room right behind lets Franklin through
                 int mlo = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, idef.position.X, idef.position.Y, idef.position.Z);
-                bool nearDoor = mlo != 0 && NearMloDoor(p, nearest, false);
+                // already standing in the interior (the game has not attached Franklin to it yet): never push him further in
+                bool alreadyIn = mlo != 0 && Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, p.Position.X, p.Position.Y, p.Position.Z) == mlo;
+                bool nearDoor = mlo != 0 && !alreadyIn && NearMloDoor(p, nearest, false);
                 if (mlo != 0 && Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, p) != mlo && nearDoor && TryPushThrough(p, mlo, true, now))
                     nextWalkInCheck = 0;
                 if (now >= nextNearLog && best < 15f)
