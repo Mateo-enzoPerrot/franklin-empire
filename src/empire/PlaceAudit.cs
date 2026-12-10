@@ -84,29 +84,58 @@ namespace GTA.GangAndTurfMod
             switch (step)
             {
                 case Step.travel:
+                {
                     if (p.IsInVehicle()) p.Task.LeaveVehicle(LeaveVehicleFlags.WarpOut);
-                    // stand a little above the entrance so the street and the building stream in
-                    p.PositionNoOffset = h.position + new Vector3(0, 0, 1f);
+                    // 1. next to the building, frozen in the air, while the street and the interior stream in
+                    Function.Call(Hash.DO_SCREEN_FADE_OUT, 250);
+                    Vector3 near = target + new Vector3(18f, 0, 0);
+                    p.IsPositionFrozen = true;
+                    p.PositionNoOffset = new Vector3(near.X, near.Y, target.Z + 25f);
                     Function.Call(Hash.REQUEST_COLLISION_AT_COORD, target.X, target.Y, target.Z);
                     Function.Call(Hash.NEW_LOAD_SCENE_START_SPHERE, target.X, target.Y, target.Z, 60f, 0);
-                    GTA.UI.Screen.ShowSubtitle("~y~Audit~s~ " + (index + 1) + "/" + todo.Count + " : " + h.label, 8000);
-                    stepUntil = now + 20000;
+                    GTA.UI.Screen.ShowSubtitle("~y~Test des lieux~s~ " + (index + 1) + "/" + todo.Count + " : " + h.label, 8000);
+                    loadStart = now;
+                    stepUntil = now + 15000;
                     step = Step.wait;
                     break;
+                }
 
                 case Step.wait:
+                {
+                    Function.Call(Hash.REQUEST_COLLISION_AT_COORD, target.X, target.Y, target.Z);
+                    bool ready = false;
                     if (mlo != null)
                     {
                         int handle = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, target.X, target.Y, target.Z);
                         if (handle != 0) Function.Call(Hash.PIN_INTERIOR_IN_MEMORY, handle);
-                        bool ready = handle != 0 && Function.Call<bool>(Hash.IS_INTERIOR_READY, handle);
-                        if (ready && now > stepUntil - 16000) { step = Step.check; break; }
+                        ready = handle != 0 && Function.Call<bool>(Hash.IS_INTERIOR_READY, handle);
                     }
-                    if (now >= stepUntil) step = Step.check;
+                    if ((ready && now - loadStart > 3000) || now >= stepUntil)
+                    {
+                        // 2. inside: on the interior's floor
+                        loadSeconds = (now - loadStart) / 1000f;
+                        Vector3 spot = target;
+                        RaycastResult floor = World.Raycast(target + new Vector3(0, 0, 1.5f), target - new Vector3(0, 0, 6f), IntersectFlags.Map);
+                        if (floor.DidHit) spot = floor.HitPosition + new Vector3(0, 0, 0.3f);
+                        p.PositionNoOffset = spot;
+                        p.IsPositionFrozen = false;
+                        insideZ = spot.Z;
+                        Function.Call(Hash.NEW_LOAD_SCENE_STOP);
+                        Function.Call(Hash.DO_SCREEN_FADE_IN, 250);
+                        stepUntil = now + 3000;
+                        step = Step.check;
+                    }
                     break;
+                }
 
                 case Step.check:
-                    Function.Call(Hash.NEW_LOAD_SCENE_STOP);
+                    if (now < stepUntil) break;
+                    // 3. after 3 s: still standing inside the interior?
+                    int inHandle = Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, p);
+                    float drop = insideZ - p.Position.Z;
+                    if (inHandle == 0) walkResult = "ÉCHEC : Franklin n'est pas dans un intérieur";
+                    else if (drop > 3f) walkResult = "ÉCHEC : Franklin tombe à travers le sol (" + drop.ToString("0") + " m)";
+                    else walkResult = "ENTRÉE OK";
                     Check(h, mlo);
                     index++;
                     step = Step.travel;
@@ -114,10 +143,17 @@ namespace GTA.GangAndTurfMod
             }
         }
 
+        private static int loadStart;
+        private static float loadSeconds, insideZ;
+        private static string walkResult = "";
         private static void Check(HideoutDef h, InteriorDef mlo)
         {
             var problems = new List<string>();
             var facts = new List<string>();
+            // the decisive test: Franklin put inside stays standing inside the interior
+            bool walkedIn = !walkResult.StartsWith("ÉCHEC");
+            if (walkedIn) facts.Add(walkResult + " (chargé en " + loadSeconds.ToString("0") + " s)");
+            else problems.Add(walkResult);
 
             if (mlo == null)
             {
@@ -128,13 +164,13 @@ namespace GTA.GangAndTurfMod
                 Vector3 c = mlo.position;
                 int handle = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, c.X, c.Y, c.Z);
                 bool ready = handle != 0 && Function.Call<bool>(Hash.IS_INTERIOR_READY, handle);
-                if (handle == 0) problems.Add("INTÉRIEUR ABSENT au point prévu (pack pas chargé, ou mauvaise position)");
-                else if (!ready) problems.Add("intérieur trouvé mais pas prêt (chargement incomplet)");
+                if (handle == 0) (walkedIn ? facts : problems).Add("INTÉRIEUR ABSENT au point prévu (pack pas chargé, ou mauvaise position)");
+                else if (!ready) facts.Add("intérieur pas encore prêt");
                 else facts.Add("intérieur OK");
 
                 // a floor inside the interior, close to the expected height
                 RaycastResult down = World.Raycast(c + new Vector3(0, 0, 1.5f), c - new Vector3(0, 0, 4f), IntersectFlags.Map);
-                if (!down.DidHit) problems.Add("pas de sol dans l'intérieur (map pas générée ?)");
+                if (!down.DidHit) (walkedIn ? facts : problems).Add("pas de sol sous le point mesuré");
                 else facts.Add("sol à " + down.HitPosition.Z.ToString("0.0") + " (prévu ~" + c.Z.ToString("0.0") + ")");
 
                 // the building itself: walls around the interior centre
@@ -146,7 +182,7 @@ namespace GTA.GangAndTurfMod
                     Vector3 to = from + new Vector3((float)System.Math.Cos(r) * 25f, (float)System.Math.Sin(r) * 25f, 0);
                     if (World.Raycast(from, to, IntersectFlags.Map).DidHit) walls++;
                 }
-                if (walls < 4) problems.Add("presque pas de murs autour de l'intérieur (" + walls + "/8) : bâtiment manquant ?");
+                if (walls < 4) facts.Add("peu de murs proches (" + walls + "/8, grande pièce ?)");
                 else facts.Add("murs " + walls + "/8");
 
                 // entrance (= map ping) close to the building
@@ -182,6 +218,8 @@ namespace GTA.GangAndTurfMod
             p.PositionNoOffset = startPos;
             p.Heading = startHeading;
             p.IsInvincible = false;
+            p.IsPositionFrozen = false;
+            Function.Call(Hash.DO_SCREEN_FADE_IN, 250);
             step = Step.idle;
             report.Insert(0, "Résultat : " + okCount + " / " + todo.Count + " lieux sans problème\r\n\r\n");
             try
