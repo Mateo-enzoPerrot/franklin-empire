@@ -116,9 +116,19 @@ namespace GTA.GangAndTurfMod
                     {
                         // 2. inside: on the interior's floor
                         loadSeconds = (now - loadStart) / 1000f;
+                        // the floor UNDER the point (starting just above it, never on the roof or a ceiling),
+                        // and only a floor whose standing spot is still inside that interior
                         Vector3 spot = target;
-                        RaycastResult floor = World.Raycast(target + new Vector3(0, 0, 1.5f), target - new Vector3(0, 0, 6f), IntersectFlags.Map);
-                        if (floor.DidHit) spot = floor.HitPosition + new Vector3(0, 0, 0.3f);
+                        auditHandle = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, target.X, target.Y, target.Z);
+                        foreach (float start in new[] { 0.3f, 1.5f, 3.0f })
+                        {
+                            RaycastResult floor = World.Raycast(target + new Vector3(0, 0, start), target - new Vector3(0, 0, 6f), IntersectFlags.Map);
+                            if (!floor.DidHit) continue;
+                            Vector3 stand = floor.HitPosition + new Vector3(0, 0, 1.0f);
+                            if (auditHandle != 0 && Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, stand.X, stand.Y, stand.Z) != auditHandle) continue;
+                            spot = floor.HitPosition + new Vector3(0, 0, 0.3f);
+                            break;
+                        }
                         p.PositionNoOffset = spot;
                         p.IsPositionFrozen = false;
                         insideZ = spot.Z;
@@ -133,7 +143,11 @@ namespace GTA.GangAndTurfMod
                 case Step.check:
                     if (now < stepUntil) break;
                     // 3. after 3 s: still standing inside the interior?
+                    // inside = the game puts Franklin in an interior, or the spot where he stands belongs to this interior
                     int inHandle = Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, p);
+                    Vector3 pp = p.Position;
+                    int atHandle = Function.Call<int>(Hash.GET_INTERIOR_AT_COORDS, pp.X, pp.Y, pp.Z + 0.5f);
+                    if (inHandle == 0 && auditHandle != 0 && atHandle == auditHandle) inHandle = atHandle;
                     float drop = insideZ - p.Position.Z;
                     if (inHandle == 0) walkResult = "ÉCHEC : Franklin n'est pas dans un intérieur";
                     else if (drop > 3f) walkResult = "ÉCHEC : Franklin tombe à travers le sol (" + drop.ToString("0") + " m)";
@@ -145,7 +159,7 @@ namespace GTA.GangAndTurfMod
             }
         }
 
-        private static int loadStart;
+        private static int loadStart, auditHandle;
         private static float loadSeconds, insideZ;
         private static string walkResult = "";
         private static void Check(HideoutDef h, InteriorDef mlo)
