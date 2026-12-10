@@ -665,7 +665,9 @@ namespace GTA.GangAndTurfMod
             if (ours)
             {
                 playerState = EmpireCore.Data.GetPlayerHideout(def.id);
-                managementPoint = TrySlot(0, out spot) ? spot : exitPoint + new Vector3(2.5f, 0, 0);
+                // the office is a desk or table the mapping already has (the mod adds no furniture of its own)
+                Prop desk = PickDesk(MloFurniture());
+                managementPoint = desk != null ? desk.Position : TrySlot(0, out spot) ? spot : exitPoint + new Vector3(2.5f, 0, 0);
                 SpawnProp(new[] { "prop_office_desk_01", "prop_table_03", "prop_box_wood05a" }, managementPoint, true);
                 int members = playerState.securityLevel + (def.isMain ? 1 : 0);
                 for (int i = 0; i < members; i++) if (TrySlot(1 + i, out spot)) SpawnNpc(owner, spot, true);
@@ -675,19 +677,29 @@ namespace GTA.GangAndTurfMod
                 // the closest one welcomes the boss
                 Ped first = npcs.Find(n => n.Exists() && !seated.ContainsKey(n));
                 if (first != null) { greetedAt[first] = now; Greet(first, now); }
-                GTA.UI.Screen.ShowSubtitle("~g~" + def.building + "~s~ : tes hommes sont là. Va au bureau pour gérer la planque.", 5000);
+                GTA.UI.Screen.ShowSubtitle("~g~" + def.building + "~s~ : tes hommes sont là. Va " + (desk != null ? "au bureau" : "à la flèche verte") + " pour gérer la planque.", 5000);
+                Logger.Log("FranklinEmpire: " + def.id + " gestion " + (desk != null ? "sur le meuble " + desk.Model.Hash : "sans meuble (aucune table trouvée)"), 1);
                 return;
             }
 
             state = HideoutContent.GetOrCreateState(def, owner);
 
             // containers first (they matter most), then gang members in the remaining spots
+            // what can be searched is the mapping's own furniture (crates, cabinets, tables); free floor spots only if it has too little
             int used = 0;
+            List<Prop> furniture = MloFurniture();
+            int fi = 0;
             foreach (ContainerState c in state.containers)
             {
-                if (!TrySlot(used, out spot)) break;
-                used++;
-                containerSpots[c.index] = spot;
+                Vector3 at;
+                if (fi < furniture.Count) at = furniture[fi++].Position;
+                else
+                {
+                    if (!TrySlot(used, out spot)) break;
+                    used++;
+                    at = spot;
+                }
+                containerSpots[c.index] = at;
                 if (!c.hidden) SpawnContainer(c);
             }
             hiddenRevealed = AllVisibleEmpty();
@@ -827,8 +839,47 @@ namespace GTA.GangAndTurfMod
             contentProps[c.index] = list;
         }
 
-        /// <summary>true = the interiors stay exactly as their authors made them (no prop of the mod at all)</summary>
-        public static bool NoCustomProps = false;
+        /// <summary>true = the interiors stay exactly as their authors made them (no prop of the mod at all): user's choice 2026-12-10</summary>
+        public static bool NoCustomProps = true;
+
+        /// <summary>
+        /// furniture the mapping itself placed in this interior (not the mod's), big enough to be a crate, cabinet or table,
+        /// away from the entrance and spread out (one per piece), nearest first
+        /// </summary>
+        private List<Prop> MloFurniture()
+        {
+            var list = new List<Prop>();
+            foreach (Prop pr in World.GetNearbyProps(exitPoint, 30f))
+            {
+                if (pr == null || !pr.Exists() || props.Contains(pr)) continue;
+                if (indoor && Function.Call<int>(Hash.GET_INTERIOR_FROM_ENTITY, pr.Handle) != interiorHandle) continue;
+                var dims = pr.Model.Dimensions;
+                Vector3 s = dims.Item2 - dims.Item1;
+                float foot = System.Math.Max(s.X, s.Y), thin = System.Math.Min(s.X, s.Y);
+                if (s.Z < 0.35f || s.Z > 2.3f || foot < 0.45f || foot > 3.5f || thin < 0.3f) continue; // not clutter, not walls, not doors
+                if (pr.Position.DistanceTo2D(exitPoint) < MIN_DIST_FROM_ENTRANCE) continue;
+                if (list.Exists(o => o.Position.DistanceTo(pr.Position) < 1.5f)) continue;
+                list.Add(pr);
+            }
+            list.Sort((a, b) => a.Position.DistanceTo(exitPoint).CompareTo(b.Position.DistanceTo(exitPoint)));
+            return list;
+        }
+
+        /// <summary>a desk or a table of the mapping: flat top at hand height, wide enough</summary>
+        private static Prop PickDesk(List<Prop> furniture)
+        {
+            Prop best = null;
+            float bestFoot = 0f;
+            foreach (Prop pr in furniture)
+            {
+                var dims = pr.Model.Dimensions;
+                Vector3 s = dims.Item2 - dims.Item1;
+                float foot = System.Math.Max(s.X, s.Y);
+                if (s.Z < 0.6f || s.Z > 1.25f || foot < 0.9f) continue;
+                if (foot > bestFoot) { bestFoot = foot; best = pr; }
+            }
+            return best;
+        }
 
         /// <summary>
         /// every prop the mod placed must stand fully inside the room: turned a quarter at a time until it no longer goes through
