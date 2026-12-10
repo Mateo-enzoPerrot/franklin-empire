@@ -36,7 +36,7 @@ Fork de [Gang and Turf Mod](https://github.com/lucasvinbr/GTA5GangMod) de lucasv
 
 Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur accord. Merci à eux ! Leurs pages d'origine (pour les soutenir, ou installer à la main la version **SP / Single Player** dans `mods`) :
 
-| Lieu dans le mod | Gang (provisoire) | Pack (nom du dossier) | Lien |
+| Lieu dans le mod | Gang au départ | Pack (nom du dossier) | Lien |
 |---|---|---|---|
 | QG de Strawberry | Families | `gcom_families_free` | [Davis Gang Interior](https://www.gta5-mods.com/maps/mlo-davis-gang-interior-add-on-fivem-sp) |
 | Maison de Grove Street | Families | `gcom_ballas_gang` | [Ballas Gang House](https://www.gta5-mods.com/maps/mlo-ballas-gang-house-add-on-fivem-sp-damax_xy) |
@@ -52,9 +52,9 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 | Labo de meth caché (Grapeseed) | Rednecks | `secret_meth` | [Secret Meth Lab](https://www.gta5-mods.com/maps/mlo-secret-meth-lab-addon-sp-fivem) |
 | Labo de beuh caché | personne | `hid_weed_lab` | [Hidden Weed Lab](https://www.gta5-mods.com/maps/hidden-weed-lab-mlo-fivem-sp-altv) |
 | Labo de coke de Murrieta | Vagos | `dvdcoke` (**pas dans le paquet**) | [Enhanced Coke Lab](https://www.gta5-mods.com/maps/mlo-enhanced-coke-lab-sp-fivem-dvd6789) |
-| Usine de la grotte | Marabunta | `nr` (**pas dans le paquet**) | [Secret Drug Factory](https://www.gta5-mods.com/maps/mlo-secret-drug-factory-gta5-fivem-mrtrue) |
-| Ferme de la Route 68 | Rednecks | `iak_drugfarm_sp` (**pas dans le paquet**) | [Drug Farm](https://www.gta5-mods.com/maps/mlo-drugfarm-add-on-fivem) |
-| Ferme de beuh de La Mesa | Ballas | `zqweedfarm` (**pas dans le paquet**) | [Weed Farm](https://www.gta5-mods.com/maps/mlo-weed-farm-add-on-sp-fivem) |
+| Usine de la grotte | Mafia arménienne | `nr` (**pas dans le paquet**) | [Secret Drug Factory](https://www.gta5-mods.com/maps/mlo-secret-drug-factory-gta5-fivem-mrtrue) |
+| Ferme de la Route 68 | Ballas | `iak_drugfarm_sp` (**pas dans le paquet**) | [Drug Farm](https://www.gta5-mods.com/maps/mlo-drugfarm-add-on-fivem) |
+| Ferme de beuh de La Mesa | Marabunta | `zqweedfarm` (**pas dans le paquet**) | [Weed Farm](https://www.gta5-mods.com/maps/mlo-weed-farm-add-on-sp-fivem) |
 | Atelier de Sandy Shores | Kkangpae | `gcom_sandy_workshop` (**pas dans le paquet**) | [Sandy Shores Workshop](https://www.gta5-mods.com/maps/mlo-sandy-shores-workshop-add-on-fivem-damax_xy) |
 
 **Important :**

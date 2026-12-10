@@ -90,8 +90,9 @@ namespace GTA.GangAndTurfMod
             {
                 if (mood != Mood.empty || ours || RandoMath.RandomBool()) slot = SpawnWorkers(slot);
             }
-            else
+            else if (!interior.inPlace)
             {
+                // a real building (MLO) is already furnished by its author: no second couch and TV
                 slot = SpawnLounge(slot);
             }
 

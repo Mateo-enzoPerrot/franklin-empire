@@ -637,6 +637,7 @@ namespace GTA.GangAndTurfMod
                 int members = playerState.securityLevel + (def.isMain ? 1 : 0);
                 for (int i = 0; i < members; i++) if (TrySlot(1 + i, out spot)) SpawnNpc(owner, spot, true);
                 SetupAmbience(1 + members);
+                RemoveClippingProps();
                 AssignSeats();
                 // the closest one welcomes the boss
                 Ped first = npcs.Find(n => n.Exists() && !seated.ContainsKey(n));
@@ -670,6 +671,7 @@ namespace GTA.GangAndTurfMod
             SpawnDecor(used + count);
             mood = spawnedEnemies > 0 ? Mood.calm : Mood.empty;
             SetupAmbience(used + count + 4);
+            RemoveClippingProps();
             AssignSeats();
             nextChatter = now + 6000;
             GTA.UI.Screen.ShowSubtitle(message, 6000);
@@ -792,8 +794,66 @@ namespace GTA.GangAndTurfMod
             contentProps[c.index] = list;
         }
 
-        /// <summary>for now the interiors stay exactly as their authors made them: the mod adds no prop of its own</summary>
-        public static bool NoCustomProps = true;
+        /// <summary>true = the interiors stay exactly as their authors made them (no prop of the mod at all)</summary>
+        public static bool NoCustomProps = false;
+
+        /// <summary>
+        /// every prop the mod placed must stand fully inside the room: turned a quarter at a time until it no longer goes through
+        /// a wall or out of the interior, otherwise removed (with the seats on it). Items laid on removed furniture go to the floor.
+        /// </summary>
+        private void RemoveClippingProps()
+        {
+            var removed = new List<Vector3>();
+            foreach (Prop pr in props.ToArray())
+            {
+                if (pr == null || !pr.Exists()) continue;
+                if (Fits(pr)) continue;
+                float h0 = pr.Heading;
+                bool ok = false;
+                for (int k = 1; k < 4 && !ok; k++) { pr.Heading = h0 + 90f * k; ok = Fits(pr); }
+                if (ok) continue;
+                removed.Add(pr.Position);
+                props.Remove(pr);
+                pr.Delete();
+            }
+            if (removed.Count == 0) return;
+
+            seats.RemoveAll(s => removed.Exists(r => r.DistanceTo(s.pos) < 2.0f));
+            foreach (int index in new List<int>(containerProps.Keys))
+            {
+                Prop f = containerProps[index];
+                if (f != null && f.Exists()) continue;
+                containerProps.Remove(index);
+                ContainerState c = state != null ? state.containers.Find(x => x.index == index) : null;
+                if (c != null) RefreshContentProp(c);
+            }
+        }
+
+        /// <summary>no wall between the prop's centre and its sides or corners, and it stands in the visited interior</summary>
+        private bool Fits(Prop pr)
+        {
+            if (indoor && InteriorAt(pr.Position + new Vector3(0, 0, 0.3f)) != interiorHandle) return false;
+            var dims = pr.Model.Dimensions;
+            Vector3 min = dims.Item1, max = dims.Item2;
+            float cx = (min.X + max.X) * 0.5f, cy = (min.Y + max.Y) * 0.5f;
+            const float m = 0.04f;
+            float[] heights = { min.Z + 0.2f, System.Math.Min(max.Z - 0.1f, min.Z + 0.9f) };
+            foreach (float z in heights)
+            {
+                Vector3 c = pr.GetOffsetPosition(new Vector3(cx, cy, z));
+                Vector3[] edges =
+                {
+                    new Vector3(min.X - m, cy, z), new Vector3(max.X + m, cy, z), new Vector3(cx, min.Y - m, z), new Vector3(cx, max.Y + m, z),
+                    new Vector3(min.X - m, min.Y - m, z), new Vector3(max.X + m, min.Y - m, z), new Vector3(min.X - m, max.Y + m, z), new Vector3(max.X + m, max.Y + m, z),
+                };
+                foreach (Vector3 e in edges)
+                {
+                    RaycastResult hit = World.Raycast(c, pr.GetOffsetPosition(e), IntersectFlags.Map, pr);
+                    if (hit.DidHit) return false;
+                }
+            }
+            return true;
+        }
 
         private Prop SpawnProp(string[] candidates, Vector3 pos, bool track, bool placeOnGround = true)
         {

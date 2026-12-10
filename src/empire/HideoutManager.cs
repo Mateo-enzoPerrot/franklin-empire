@@ -87,7 +87,7 @@ namespace GTA.GangAndTurfMod
         /// true if the player is allowed to know where this hideout is (own turf, or discovered)
         /// </summary>
         /// <summary>TEMPORARY (testing): every place is pinned on the map at its exact spot, known or not. Set to false to restore discovery.</summary>
-        public const bool TEMP_SHOW_ALL = true;
+        public const bool TEMP_SHOW_ALL = false;
 
         public bool IsKnown(HideoutDef h)
         {
@@ -181,7 +181,7 @@ namespace GTA.GangAndTurfMod
                 if (IsDiscovered(h)) continue;
 
                 Gang owner = GetOwner(h);
-                if (owner == null || owner.isPlayerOwned) continue; // own turf is always visible; neutral ones are not worth discovering
+                if (owner != null && owner.isPlayerOwned) continue; // own turf is always visible; abandoned labs can be found like rival places
 
                 float radius = Map.GetDiscoveryRadius(h.size);
                 if (eye.DistanceTo(h.position) > radius) continue;

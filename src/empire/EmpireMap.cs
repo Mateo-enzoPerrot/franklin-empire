@@ -17,7 +17,7 @@ namespace GTA.GangAndTurfMod
     {
         public const string FILE_NAME = "EmpireMap";
         /// <summary>version of this config file (hideouts, interiors, settings)</summary>
-        public const int CURRENT_MAP_VERSION = 24;
+        public const int CURRENT_MAP_VERSION = 25;
         /// <summary>version of the territory layout. Only a change here re-deploys the AI gangs of an existing save.</summary>
         public const int TERRITORY_VERSION = 2;
 
@@ -519,9 +519,9 @@ namespace GTA.GangAndTurfMod
             MloLab(map, "lab_cokelab", "Murrieta Heights", "Vagos", HideoutSize.medium, 883.2f, -1140.0f, 26.2f, "Labo de coke de Murrieta", "cocaine", 2, "mlo_cokelab");
             // removed 2026-12-10: overrides ~150 Rockstar biker assets and shares the cs1_03 block with the Lost bar (texture bugs)
             // MloLab(map, "lab_bikergarage", "Paleto Bay", "The Lost MC", HideoutSize.medium, 27.3f, 6464.5f, 34.1f, "Garage biker de Paleto", "meth", 2, "mlo_bikergarage");
-            MloLab(map, "lab_cave", "San Chianski Mountain Range", "Marabunta Grande", HideoutSize.medium, 3079.0f, 4015.1f, 63.2f, "Usine de la grotte", "heroine", 3, "mlo_cave");
-            MloLab(map, "lab_drugfarm", "Grand Senora Desert", "Rednecks", HideoutSize.medium, -33.8f, 2881.1f, 56.3f, "Ferme de la Route 68", "cannabis", 2, "mlo_drugfarm");
-            MloLab(map, "lab_weedfarm", "La Mesa", "Ballas", HideoutSize.medium, 988.3f, -1559.6f, 32.9f, "Ferme de beuh de La Mesa", "cannabis", 2, "mlo_weedfarm");
+            MloLab(map, "lab_cave", "San Chianski Mountain Range", "Mafia arménienne", HideoutSize.medium, 3079.0f, 4015.1f, 63.2f, "Usine de la grotte", "heroine", 3, "mlo_cave");
+            MloLab(map, "lab_drugfarm", "Grand Senora Desert", "Ballas", HideoutSize.medium, -33.8f, 2881.1f, 56.3f, "Ferme de la Route 68", "cannabis", 2, "mlo_drugfarm");
+            MloLab(map, "lab_weedfarm", "La Mesa", "Marabunta Grande", HideoutSize.medium, 988.3f, -1559.6f, 32.9f, "Ferme de beuh de La Mesa", "cannabis", 2, "mlo_weedfarm");
             MloLab(map, "lab_workshop", "Sandy Shores", "Kkangpae", HideoutSize.small, 2526.4f, 4119.3f, 39.9f, "Atelier de Sandy Shores", "ecstasy", 1, "mlo_workshop");
             // removed 2026-12-10: no collision in the converted interior (Franklin falls through)
             // MloLab(map, "lab_rockford", "Rockford Hills", "Mafia arménienne", HideoutSize.small, -489.9f, 294.4f, 84.1f, "Réserve de Rockford", "cocaine", 2, "mlo_rockford");
