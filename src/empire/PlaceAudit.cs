@@ -164,7 +164,9 @@ namespace GTA.GangAndTurfMod
                     if (inHandle == 0 && auditHandle != 0 && atHandle == auditHandle) inHandle = atHandle;
                     float drop = insideZ - p.Position.Z;
                     if (inHandle == 0) walkResult = "ÉCHEC : Franklin n'est pas dans un intérieur";
-                    else if (drop > 3f) walkResult = "ÉCHEC : Franklin tombe à travers le sol (" + drop.ToString("0") + " m" + (collisionLoaded ? ", sol pourtant chargé : pas de collision dans l'intérieur" : ", le sol n'a jamais fini de charger") + ")";
+                    else if (drop > 3f && auditHandle != 0 && atHandle == auditHandle && p.HeightAboveGround < 2f)
+                        walkResult = "ENTRÉE OK";   // appeared a floor too high (basement, mezzanine) and landed inside the same interior
+                    else if (drop > 3f) walkResult ="ÉCHEC : Franklin tombe à travers le sol (" + drop.ToString("0") + " m" + (collisionLoaded ? ", sol pourtant chargé : pas de collision dans l'intérieur" : ", le sol n'a jamais fini de charger") + ")";
                     else walkResult = "ENTRÉE OK";
                     Check(h, mlo);
                     index++;
