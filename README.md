@@ -32,7 +32,7 @@ Fork de [Gang and Turf Mod](https://github.com/lucasvinbr/GTA5GangMod) de lucasv
 
 ## Les intérieurs (planques et labos)
 
-**Le plus simple :** télécharge `FranklinEmpire_Interieurs.oiv` dans l'onglet **Releases**, puis dans OpenIV : Tools → Package Installer → choisis le fichier → Install → **« mods » folder**. Les 13 intérieurs sont déjà réglés (pas de murs invisibles).
+**Le plus simple :** télécharge `FranklinEmpire_Interieurs.oiv` dans l'onglet **Releases**, puis dans OpenIV : Tools → Package Installer → choisis le fichier → Install → **« mods » folder**. Les 12 intérieurs sont déjà réglés (pas de murs invisibles).
 
 Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur accord. Merci à eux ! Leurs pages d'origine (pour les soutenir, ou installer à la main la version **SP / Single Player** dans `mods`) :
 
@@ -40,11 +40,10 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 |---|---|---|---|
 | QG de Strawberry | Families | `gcom_families_free` | [Davis Gang Interior](https://www.gta5-mods.com/maps/mlo-davis-gang-interior-add-on-fivem-sp) |
 | Maison de Grove Street | Families | `gcom_ballas_gang` | [Ballas Gang House](https://www.gta5-mods.com/maps/mlo-ballas-gang-house-add-on-fivem-sp-damax_xy) |
-| Motel de Rancho | Families | `adis_crips_sp` | [Crips Gang Motel](https://www.gta5-mods.com/maps/mlo-crips-gang-motel-add-on-sp-fivem) |
 | QG des Vagos (Rancho) | Vagos | `pvagos` | [Vagos Hideout](https://www.gta5-mods.com/maps/mlo-vagos-hideout-add-on-sp-fivem-ragemp-alt-v) |
 | Garage de Little Seoul | Kkangpae | `joes_small_tuner_sp` | [Small Tuner Little Seoul](https://www.gta5-mods.com/maps/mlo-small-tuner-little-seoul-ragemp-fivem) |
 | Planque des Ballas (Vinewood) | Ballas | `jcstashhouse` | [JC's Stash House](https://www.gta5-mods.com/maps/mlo-jc-s-stash-house-fivem-sp) |
-| Entrepôt du port | Mafia arménienne | `warehouseport` | [Warehouse Port](https://www.gta5-mods.com/maps/mlo-warehouse-port-add-on-sp-alt-v-ragemp-fivem-aspidemon) |
+| Entrepôt de Cypress Flats | Mafia arménienne | `slth_warehouse` | [Warehouse Interior](https://www.gta5-mods.com/maps/mlo-warehouse-interior-add-on-sp-fivem) |
 | Bar des Lost (Paleto) | The Lost MC | `cclosp` | [Lost MC Bar Paleto](https://www.gta5-mods.com/maps/mlo-lost-mc-bar-paleto-bay-add-on-sp-fivem-altv) |
 | Caravane de l'Alamo | Rednecks | `brunx_casa_village` | [House Meth Lab](https://www.gta5-mods.com/maps/mlo-house-meth-lab) |
 | Planque de Mirror Park | Marabunta | `mirrorpark_hideout` | [Mirror Park Hideout](https://www.gta5-mods.com/maps/mlo-mirrorpark-hideout-add-on-sp-fivem) |
