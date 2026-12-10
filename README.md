@@ -52,16 +52,14 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 | Labo de meth caché (Grapeseed) | Rednecks | `secret_meth` | [Secret Meth Lab](https://www.gta5-mods.com/maps/mlo-secret-meth-lab-addon-sp-fivem) |
 | Labo de beuh caché | personne | `hid_weed_lab` | [Hidden Weed Lab](https://www.gta5-mods.com/maps/hidden-weed-lab-mlo-fivem-sp-altv) |
 | Labo de coke de Murrieta | Vagos | `dvdcoke` (**pas dans le paquet**) | [Enhanced Coke Lab](https://www.gta5-mods.com/maps/mlo-enhanced-coke-lab-sp-fivem-dvd6789) |
-| Garage biker de Paleto | The Lost MC | `int_paletomoto` (**pas dans le paquet**, retirer `cs1_occl_10.ymap`) | [Biker Mechanics Paleto](https://www.gta5-mods.com/maps/mlo-biker-mechanics-paleto-fivem-sp-ready) |
 | Usine de la grotte | Marabunta | `nr` (**pas dans le paquet**) | [Secret Drug Factory](https://www.gta5-mods.com/maps/mlo-secret-drug-factory-gta5-fivem-mrtrue) |
 | Ferme de la Route 68 | Rednecks | `iak_drugfarm_sp` (**pas dans le paquet**) | [Drug Farm](https://www.gta5-mods.com/maps/mlo-drugfarm-add-on-fivem) |
 | Ferme de beuh de La Mesa | Ballas | `zqweedfarm` (**pas dans le paquet**) | [Weed Farm](https://www.gta5-mods.com/maps/mlo-weed-farm-add-on-sp-fivem) |
 | Atelier de Sandy Shores | Kkangpae | `gcom_sandy_workshop` (**pas dans le paquet**) | [Sandy Shores Workshop](https://www.gta5-mods.com/maps/mlo-sandy-shores-workshop-add-on-fivem-damax_xy) |
-| Réserve de Rockford | Mafia arménienne | `rockford_stash` (FiveM converti, **pas dans le paquet**) | [Sneaky Storage Stash](https://www.gta5-mods.com/maps/mlo-sneaky-storage-stash-hideout-in-rockford) |
 
 **Important :**
 - Dans le `setup2.xml` de chaque pack, mets `<order value="100" />` (au lieu de 2). Sinon les DLC de Rockstar remettent des murs invisibles dans les portes.
-- **N'installe pas** « 4x Drug Lab » ni « Enhanced Coke Lab » (plantage vers La Mesa), ni « Secret Mafia Base » (sa map ne se charge pas en solo).
+- **N'installe pas** « 4x Drug Lab » ni « Enhanced Coke Lab » (plantage vers La Mesa), ni « Secret Mafia Base » (sa map ne se charge pas en solo), ni « Biker Mechanics Paleto » (remplace ~150 textures du DLC Bikers et entre en conflit avec le bar des Lost : bugs de textures).
 - Pour tout vérifier : appli Empire du téléphone → « Test : vérifier tous les lieux », puis lis `gangModData\Audit_lieux.txt`.
 - Un intérieur manquant n'empêche pas le jeu de marcher : la planque reste juste inaccessible.
 
