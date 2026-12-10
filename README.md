@@ -59,6 +59,20 @@ Les intérieurs appartiennent à leurs auteurs, redistribués ici avec leur acco
 
 **Important :**
 - Dans le `setup2.xml` de chaque pack, mets `<order value="100" />` (au lieu de 2). Sinon les DLC de Rockstar remettent des murs invisibles dans les portes.
+### Lieux ajoutés le 10/12 (soir)
+| Lieu | Gang au départ | Source |
+|---|---|---|
+| Clinique de beuh de Legion (labo) | Families | [Legion Weed Clinic](https://www.gta5-mods.com/maps/mlo-legion-weed-clinic) — dossier `int_weed` (**pas dans le paquet**) |
+| Boutique de Mission Row (labo) | aucun | [Weed Shop](https://www.gta5-mods.com/maps/weedshop-sp-fivem) — dossier `weedshop` (**pas dans le paquet**, sans son fichier `v_res_picture_frame.yft`) |
+| Clubhouse des Lost (East Vinewood) | The Lost MC | jeu de base |
+| Caravane de Trevor (Sandy Shores) | Rednecks | jeu de base |
+| Ranch Madrazo | Vagos | jeu de base |
+| Vanilla Unicorn | Ballas | jeu de base |
+| Tequi-la-la | Mafia arménienne | jeu de base |
+| Labo de Trevor (Liquor Ace) | The Lost MC | jeu de base |
+| Usine de Murrieta (usine de Lester) | Marabunta | jeu de base |
+| Centre de recyclage (La Puerta) | Vagos | jeu de base |
+
 - **N'installe pas** « 4x Drug Lab » ni « Enhanced Coke Lab » (plantage vers La Mesa), ni « Secret Mafia Base » (sa map ne se charge pas en solo), ni « Biker Mechanics Paleto » (remplace ~150 textures du DLC Bikers et entre en conflit avec le bar des Lost : bugs de textures).
 - Pour tout vérifier : appli Empire du téléphone → « Test : vérifier tous les lieux », puis lis `gangModData\Audit_lieux.txt`.
 - Un intérieur manquant n'empêche pas le jeu de marcher : la planque reste juste inaccessible.
