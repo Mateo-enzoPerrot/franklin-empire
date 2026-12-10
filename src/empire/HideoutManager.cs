@@ -225,7 +225,8 @@ namespace GTA.GangAndTurfMod
                     EmpireCore.Data.Save();
                 }
 
-                bool show = ours || IsDiscovered(h) || TEMP_SHOW_ALL;
+                // rival and abandoned places: on the map only while Franklin is near one he has already spotted
+                bool show = ours || TEMP_SHOW_ALL || (IsDiscovered(h) && IsPlayerNear(h));
 
                 if (!show)
                 {
@@ -280,6 +281,15 @@ namespace GTA.GangAndTurfMod
                     blip.Name = (ours ? "Notre " + what + " : " : what.Substring(0, 1).ToUpper() + what.Substring(1) + " des " + owner.name + " : ") + h.label;
                 }
             }
+        }
+
+        /// <summary>how close Franklin must be for a spotted rival place to show on the map</summary>
+        public const float SHOW_NEAR_RADIUS = 150f;
+
+        private static bool IsPlayerNear(HideoutDef h)
+        {
+            Ped p = MindControl.CurrentPlayerCharacter;
+            return p != null && p.Exists() && p.Position.DistanceTo2D(h.position) <= SHOW_NEAR_RADIUS;
         }
 
         private void RemoveBlip(string id)
