@@ -225,11 +225,10 @@ namespace GTA.GangAndTurfMod
             AddUpgrade(phUpgradesMenu, h, s, "Équipement", s.equipmentLevel, EquipmentCost, () => s.equipmentLevel++);
             phMenu.AddSubMenu(phUpgradesMenu).Title = "Améliorations";
 
-            // send men to sell what this hideout has in stock
-            FillSellDrugMenu(s, h.position);
-            var sellTile = phMenu.AddSubMenu(sellDrugMenu);
-            sellTile.Title = "Vendre";
-            sellTile.Description = "Des hommes partent vendre la drogue de ce stock sur le territoire que tu choisis.";
+            // send men to sell what this hideout has in stock: the map app (pins on the squares)
+            var sellTile = new NativeItem("Vendre", "Ouvre la carte : place des points là où tes hommes vont vendre la drogue de ce stock, avec combien d'hommes et de doses.");
+            sellTile.Activated += (o, e) => EmpireMapApp.OpenSell(SellableDrugs(s), d => s, h.position, phMenu);
+            phMenu.Add(sellTile);
 
             if (h.isMain)
             {

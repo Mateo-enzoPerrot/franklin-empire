@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using GTA.Math;
 using GTA.Native;
@@ -126,14 +126,20 @@ namespace GTA.GangAndTurfMod
         /// <summary>men leave with up to 25 doses of the drug taken from this stock and sell them on the square</summary>
         public static bool SendDealers(GridTurfZone cell, string drug, PlayerHideoutState from, out string message)
         {
+            return SendDealers(cell, drug, from, 2 + (EmpireArmy.Current(GangManager.instance.PlayerGang) >= 60 ? 1 : 0), 25, out message);
+        }
+
+        /// <summary>a team of men leaves with this many doses of the drug, taken from this stock, and sells them on the square</summary>
+        public static bool SendDealers(GridTurfZone cell, string drug, PlayerHideoutState from, int men, int doses, out string message)
+        {
             Gang pg = GangManager.instance.PlayerGang;
             var ops = EmpireCore.Data.dealerOps;
             if (cell == null) { message = "Territoire inconnu."; return false; }
             if (ops.Exists(o => o.cell == cell.zoneName)) { message = "Des dealers vendent déjà à " + cell.zoneName + "."; return false; }
             if (ops.FindAll(o => o.gang == pg.name).Count >= EmpireDrugs.PLAYER_MAX_OPS) { message = "Tu as déjà " + EmpireDrugs.PLAYER_MAX_OPS + " équipes de dealers dehors."; return false; }
-            if (EmpireArmy.Current(pg) < 2 + EmpireArmy.MIN_TO_ATTACK) { message = "Pas assez d'hommes (" + EmpireArmy.Describe(pg) + ")."; return false; }
+            if (EmpireArmy.Current(pg) < men + EmpireArmy.MIN_TO_ATTACK) { message = "Pas assez d'hommes (" + EmpireArmy.Describe(pg) + ")."; return false; }
 
-            int stock = TakeFromStock(from, drug, 25);
+            int stock = TakeFromStock(from, drug, System.Math.Max(5, doses));
             if (stock < 5)
             {
                 if (stock > 0) AddToStock(from, drug, stock);
@@ -141,7 +147,6 @@ namespace GTA.GangAndTurfMod
                 return false;
             }
             bool home = cell.ownerGangName == pg.name;
-            int men = 2 + (EmpireArmy.Current(pg) >= 60 ? 1 : 0);
             EmpireArmy.RegisterCasualties(pg, men); // out on the street, back when the operation ends
             ops.Add(new DealerOp { cell = cell.zoneName, gang = pg.name, drug = drug, men = men, stock = stock, home = home });
             EmpireCore.Data.AddJournal("Dealers envoyés à " + cell.zoneName + " (" + Items.Get(drug).label + " x" + stock + ").");

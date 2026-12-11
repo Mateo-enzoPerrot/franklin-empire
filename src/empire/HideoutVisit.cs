@@ -30,7 +30,7 @@ namespace GTA.GangAndTurfMod
         public PlayerHideoutState playerState;
 
         private int interiorHandle;
-        private Vector3 exitPoint, managementPoint;
+        private Vector3 exitPoint, managementPoint, deskCentre;
         /// <summary>add-on MLO entered on foot through its real door (no fade, no teleport)</summary>
         private bool walkedIn;
         private int outsideSince;
@@ -666,8 +666,18 @@ namespace GTA.GangAndTurfMod
             {
                 playerState = EmpireCore.Data.GetPlayerHideout(def.id);
                 // the office is a desk or table the mapping already has (the mod adds no furniture of its own)
-                Prop desk = PickDesk(MloFurniture());
-                managementPoint = desk != null ? desk.Position : TrySlot(0, out spot) ? spot : exitPoint + new Vector3(2.5f, 0, 0);
+                List<Prop> deskArea = MloFurniture(false);
+                Prop desk = PickDesk(deskArea);
+                if (desk != null)
+                {
+                    deskCentre = desk.Position;
+                    managementPoint = DeskStandPoint(desk, deskArea);
+                }
+                else
+                {
+                    managementPoint = TrySlot(0, out spot) ? spot : exitPoint + new Vector3(2.5f, 0, 0);
+                    deskCentre = managementPoint + new Vector3(0, 1f, 0);
+                }
                 SpawnProp(new[] { "prop_office_desk_01", "prop_table_03", "prop_box_wood05a" }, managementPoint, true);
                 int members = playerState.securityLevel + (def.isMain ? 1 : 0);
                 for (int i = 0; i < members; i++) if (TrySlot(1 + i, out spot)) SpawnNpc(owner, spot, true);
@@ -846,7 +856,7 @@ namespace GTA.GangAndTurfMod
         /// furniture the mapping itself placed in this interior (not the mod's), big enough to be a crate, cabinet or table,
         /// away from the entrance and spread out (one per piece), nearest first
         /// </summary>
-        private List<Prop> MloFurniture()
+        private List<Prop> MloFurniture(bool spread = true)
         {
             var list = new List<Prop>();
             foreach (Prop pr in World.GetNearbyProps(exitPoint, 30f))
@@ -858,27 +868,73 @@ namespace GTA.GangAndTurfMod
                 float foot = System.Math.Max(s.X, s.Y), thin = System.Math.Min(s.X, s.Y);
                 if (s.Z < 0.35f || s.Z > 2.3f || foot < 0.45f || foot > 3.5f || thin < 0.3f) continue; // not clutter, not walls, not doors
                 if (pr.Position.DistanceTo2D(exitPoint) < MIN_DIST_FROM_ENTRANCE) continue;
-                if (list.Exists(o => o.Position.DistanceTo(pr.Position) < 1.5f)) continue;
+                if (spread && list.Exists(o => o.Position.DistanceTo(pr.Position) < 1.5f)) continue;
                 list.Add(pr);
             }
             list.Sort((a, b) => a.Position.DistanceTo(exitPoint).CompareTo(b.Position.DistanceTo(exitPoint)));
             return list;
         }
 
-        /// <summary>a desk or a table of the mapping: flat top at hand height, wide enough</summary>
+        /// <summary>
+        /// the mapping's real desk: a flat top at desk height with a chair next to it scores best (an office desk),
+        /// then the right height and width; a bare kitchen counter or a low coffee table scores low
+        /// </summary>
         private static Prop PickDesk(List<Prop> furniture)
         {
             Prop best = null;
-            float bestFoot = 0f;
+            float bestScore = 0f;
             foreach (Prop pr in furniture)
             {
-                var dims = pr.Model.Dimensions;
-                Vector3 s = dims.Item2 - dims.Item1;
-                float foot = System.Math.Max(s.X, s.Y);
-                if (s.Z < 0.6f || s.Z > 1.25f || foot < 0.9f) continue;
-                if (foot > bestFoot) { bestFoot = foot; best = pr; }
+                Vector3 s = Size(pr);
+                float foot = System.Math.Max(s.X, s.Y), depth = System.Math.Min(s.X, s.Y);
+                if (s.Z < 0.6f || s.Z > 1.1f || foot < 0.9f || foot > 3.2f || depth < 0.45f || depth > 1.4f) continue;
+                float score = 1f;
+                if (s.Z >= 0.7f && s.Z <= 0.85f) score += 2f;              // desk height
+                if (foot >= 1.2f && foot <= 2.4f) score += 1.5f;           // desk width
+                if (FindChair(pr, furniture) != null) score += 4f;          // someone works here
+                if (score > bestScore) { bestScore = score; best = pr; }
             }
             return best;
+        }
+
+        private static Vector3 Size(Prop pr)
+        {
+            var dims = pr.Model.Dimensions;
+            return dims.Item2 - dims.Item1;
+        }
+
+        /// <summary>a chair (small, seat-high) within reach of the desk</summary>
+        private static Prop FindChair(Prop desk, List<Prop> furniture)
+        {
+            Prop chair = null;
+            float bestD = 1.6f;
+            foreach (Prop c in furniture)
+            {
+                if (c == desk) continue;
+                Vector3 s = Size(c);
+                float foot = System.Math.Max(s.X, s.Y);
+                if (s.Z < 0.7f || s.Z > 1.35f || foot > 0.9f) continue;
+                float d = c.Position.DistanceTo2D(desk.Position);
+                if (d < bestD) { bestD = d; chair = c; }
+            }
+            return chair;
+        }
+
+        /// <summary>where the boss stands to use the desk: at its chair, or on its free long side facing the room</summary>
+        private Vector3 DeskStandPoint(Prop desk, List<Prop> furniture)
+        {
+            Prop chair = FindChair(desk, furniture);
+            Vector3 c = desk.Position;
+            if (chair != null) return new Vector3(chair.Position.X, chair.Position.Y, c.Z);
+            Vector3 s = Size(desk);
+            Vector3 side = s.X >= s.Y ? desk.ForwardVector : desk.RightVector;   // perpendicular to the long edge
+            float reach = System.Math.Min(s.X, s.Y) / 2f + 0.6f;
+            foreach (Vector3 dir in new[] { side, -side })
+            {
+                Vector3 p = c + dir * reach;
+                if (!World.Raycast(c + new Vector3(0, 0, 0.9f), p + new Vector3(0, 0, 0.9f), IntersectFlags.Map, desk).DidHit) return p;
+            }
+            return c + side * reach;
         }
 
         /// <summary>
@@ -1221,7 +1277,7 @@ namespace GTA.GangAndTurfMod
                     if (Game.IsControlJustPressed(Control.Context))
                     {
                         // face the desk before working on its machine
-                        Vector3 d = managementPoint - pos;
+                        Vector3 d = deskCentre - pos;
                         p.Heading = (float)(System.Math.Atan2(-d.X, d.Y) * 180.0 / System.Math.PI);
                         EmpireCore.instance.OpenPlayerHideoutMenu(this);
                     }

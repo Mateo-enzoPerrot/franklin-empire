@@ -166,6 +166,9 @@ namespace GTA.GangAndTurfMod
 
             appMenu.AddSubMenu(zonesMenu).Title = "Territoires";
             appMenu.Items[appMenu.Items.Count - 1].AltTitle = mine.Count.ToString();
+            var attack = new NativeItem("Attaquer", "Ouvre la carte : choisis le carré d'un gang rival et lance l'attaque d'ici.");
+            attack.Activated += (s, e) => EmpireMapApp.OpenAttack(Game.Player.Character.Position, appMenu);
+            appMenu.Add(attack);
             appMenu.AddSubMenu(rivalsMenu).Title = "Rivaux";
             appMenu.AddSubMenu(hideoutsMenu).Title = "Planques";
 
@@ -217,10 +220,9 @@ namespace GTA.GangAndTurfMod
             var deal = new NativeItem("Envoyer des dealers ici", "Tes dealers vendent dans le carré où tu te trouves : argent + influence. À 100 %, le carré est à toi. Il faut 5 doses dans ton sac et 2 hommes.");
             deal.Activated += (s, e) => { string msg; EmpireDrugs.StartPlayerOp(out msg); GTA.UI.Screen.ShowSubtitle(msg, 5000); RefreshAppMenu(); };
             dealersMenu.Add(deal);
-            FillSellDrugMenu(null, Game.Player.Character.Position);
-            var sendFromStock = dealersMenu.AddSubMenu(sellDrugMenu);
-            sendFromStock.Title = "Vendre depuis mes planques";
-            sendFromStock.Description = "Choisis une drogue du stock de tes planques, puis le territoire où tes hommes vont la vendre.";
+            var sendFromStock = new NativeItem("Vendre depuis mes planques", "Ouvre la carte : place des points là où tes hommes vont vendre la drogue du stock de tes planques.");
+            sendFromStock.Activated += (s, e) => EmpireMapApp.OpenSell(SellableDrugs(null), RichestStock, Game.Player.Character.Position, dealersMenu);
+            dealersMenu.Add(sendFromStock);
             foreach (DealerOp op in Data.dealerOps)
             {
                 bool ours = op.gang == pg.name;

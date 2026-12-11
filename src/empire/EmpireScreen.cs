@@ -96,7 +96,7 @@ namespace GTA.GangAndTurfMod
             NativeMenu open = menus.Find(m => m.Visible);
             Ped p = Game.Player.Character;
 
-            if (open == null)
+            if (open == null && !EmpireMapApp.Active)
             {
                 if (wasOpen) StopDeviceAnim(p);
                 wasOpen = false;
@@ -108,6 +108,16 @@ namespace GTA.GangAndTurfMod
                 openedOn = Mode;
                 StartDeviceAnim(p, openedOn);
                 wasOpen = true;
+            }
+
+            if (open == null)
+            {
+                // the map app (sell / attack) runs on the same device
+                RectangleF ms = openedOn == Device.desk ? TabletScreen : PhoneScreen;
+                EmpireMapApp.Draw(ms, openedOn == Device.desk);
+                DrawFrame(openedOn);
+                if (openedOn == Device.desk && p.Exists() && !Function.Call<bool>(Hash.IS_ENTITY_PLAYING_ANIM, p.Handle, TabletDict, TabletAnim, 3)) PlayTabletAnim(p);
+                return;
             }
 
             // grid navigation on home screens (applied over LemonUI's own one-line step)
@@ -130,26 +140,67 @@ namespace GTA.GangAndTurfMod
 
         #region devices
 
+        private static readonly RectangleF TabletBody = new RectangleF(300f, 95f, 680f, 520f);
+        private static readonly RectangleF TabletScreen = new RectangleF(316f, 111f, 648f, 488f);
+        private static readonly RectangleF PhoneBody = new RectangleF(950f, 150f, 270f, 540f);
+        private static readonly RectangleF PhoneScreen = new RectangleF(960f, 160f, 250f, 520f);
+
         private static void DrawTablet(NativeMenu menu, Home home)
         {
-            // an iPad held in landscape: almost square, thin black bezel, rounded corners
-            RectangleF body = new RectangleF(300f, 95f, 680f, 520f);
-            Round(body.X, body.Y, body.Width, body.Height, 22f, Frame);
-            RectangleF s = new RectangleF(body.X + 16f, body.Y + 16f, body.Width - 32f, body.Height - 32f);
-            Round(s.X, s.Y, s.Width, s.Height, 12f, Bg);
-            Box(body.X + body.Width / 2f - 3f, body.Y + 6f, 6f, 6f, Color.FromArgb(255, 50, 50, 54)); // camera
-            DrawScreen(menu, home, s, true);
+            // an iPad held in landscape: the screen first, then the device's frame drawn over it (it rounds the screen's corners)
+            DrawScreenBackground(TabletScreen, home, true);
+            DrawScreen(menu, home, TabletScreen, true);
+            DrawFrame(Device.desk);
         }
 
         private static void DrawPhone(NativeMenu menu, Home home)
         {
-            // an iPhone in the right hand corner
-            RectangleF body = new RectangleF(950f, 150f, 270f, 540f);
-            Round(body.X, body.Y, body.Width, body.Height, 30f, Frame);
-            RectangleF s = new RectangleF(body.X + 10f, body.Y + 10f, body.Width - 20f, body.Height - 20f);
-            Round(s.X, s.Y, s.Width, s.Height, 22f, Bg);
-            Round(body.X + body.Width / 2f - 40f, body.Y + 16f, 80f, 18f, 9f, Frame); // dynamic island
-            DrawScreen(menu, home, s, false);
+            DrawScreenBackground(PhoneScreen, home, false);
+            DrawScreen(menu, home, PhoneScreen, false);
+            DrawFrame(Device.phone);
+        }
+
+        private static void DrawScreenBackground(RectangleF s, Home home, bool wide)
+        {
+            if (home != null)
+            {
+                string wall = !wide ? "wall_phone" : home.theme == Theme.lab ? "wall_lab" : "wall_hideout";
+                if (UiSprite(wall, s.X, s.Y, s.Width, s.Height)) return;
+                Box(s.X, s.Y, s.Width, s.Height, Color.FromArgb(255, 16, 22, 40));
+                return;
+            }
+            Box(s.X, s.Y, s.Width, s.Height, Bg);
+        }
+
+        private static void DrawFrame(Device d)
+        {
+            if (d == Device.desk)
+            {
+                if (!UiSprite("tablet_frame", TabletBody.X, TabletBody.Y, TabletBody.Width, TabletBody.Height))
+                    Round(TabletBody.X, TabletBody.Y, TabletBody.Width, 16f, 8f, Frame);
+            }
+            else if (!UiSprite("phone_frame", PhoneBody.X, PhoneBody.Y, PhoneBody.Width, PhoneBody.Height))
+                Round(PhoneBody.X, PhoneBody.Y, PhoneBody.Width, 10f, 5f, Frame);
+        }
+
+        private static readonly string UiDir = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "scripts", "FranklinEmpire", "ui");
+        private static readonly Dictionary<string, CustomSprite> uiSprites = new Dictionary<string, CustomSprite>();
+
+        /// <summary>a picture of the device (frame, wallpaper) from scripts\FranklinEmpire\ui; false if the file is missing</summary>
+        private static bool UiSprite(string name, float x, float y, float w, float h)
+        {
+            CustomSprite sp;
+            if (!uiSprites.TryGetValue(name, out sp))
+            {
+                string file = System.IO.Path.Combine(UiDir, name + ".png");
+                sp = System.IO.File.Exists(file) ? new CustomSprite(file, new SizeF(w, h), new PointF(x, y)) : null;
+                uiSprites[name] = sp;
+            }
+            if (sp == null) return false;
+            sp.Size = new SizeF(w, h);
+            sp.Position = new PointF(x, y);
+            sp.Draw();
+            return true;
         }
 
         private static void DrawScreen(NativeMenu menu, Home home, RectangleF s, bool wide)
@@ -157,28 +208,29 @@ namespace GTA.GangAndTurfMod
             // status bar
             TimeSpan t = World.CurrentTimeOfDay;
             float top = s.Y + (wide ? 6f : 12f);
-            Label(s.X + (wide ? 14f : 22f), top, 0.3f, string.Format("{0:00}:{1:00}", t.Hours, t.Minutes), Ink, Alignment.Left);
-            Label(s.X + s.Width - (wide ? 14f : 22f), top, 0.3f, "100 %", Ink, Alignment.Right);
+            Color bar = home != null ? Color.White : Ink;
+            Label(s.X + (wide ? 18f : 26f), top, 0.3f, string.Format("{0:00}:{1:00}", t.Hours, t.Minutes), bar, Alignment.Left);
+            Label(s.X + s.Width - (wide ? 18f : 26f), top, 0.3f, "5G  100 %", bar, Alignment.Right);
             float y = s.Y + (wide ? 30f : 40f);
 
             if (home != null) DrawHome(menu, home, s, y, wide);
             else DrawList(menu, s, y, wide);
 
             // home indicator
-            Round(s.X + s.Width / 2f - 50f, s.Y + s.Height - 10f, 100f, 4f, 2f, Color.FromArgb(255, 40, 40, 44));
+            Round(s.X + s.Width / 2f - 50f, s.Y + s.Height - 10f, 100f, 4f, 2f, home != null ? Color.FromArgb(220, 255, 255, 255) : Color.FromArgb(255, 40, 40, 44));
         }
 
         private static void DrawHome(NativeMenu menu, Home home, RectangleF s, float y, bool wide)
         {
             float pad = wide ? 26f : 16f;
             Color accent = Accent(home.theme);
-            Label(s.X + pad, y, wide ? 0.62f : 0.52f, Clean(home.title), Ink, Alignment.Left);
+            Label(s.X + pad, y, wide ? 0.62f : 0.52f, Clean(home.title), Color.White, Alignment.Left);
             y += wide ? 32f : 28f;
             Label(s.X + pad, y, 0.3f, Clean(home.subtitle), accent, Alignment.Left);
             y += 20f;
             if (!string.IsNullOrEmpty(home.info))
             {
-                Label(s.X + pad, y, 0.28f, Clean(home.info), Grey, Alignment.Left, s.Width - pad * 2);
+                Label(s.X + pad, y, 0.28f, Clean(home.info), Color.FromArgb(220, 225, 230, 240), Alignment.Left, s.Width - pad * 2);
                 y += wide ? 22f : 34f;
             }
             y += 8f;
@@ -201,14 +253,14 @@ namespace GTA.GangAndTurfMod
                 float iy = y + r * rowH;
                 NativeItem it = items[i];
                 bool selected = i == sel;
-                if (selected) Round(cx - icon / 2f - 5f, iy - 5f, icon + 10f, icon + 10f, 18f, Color.FromArgb(90, accent.R, accent.G, accent.B));
+                if (selected) Round(cx - icon / 2f - 5f, iy - 5f, icon + 10f, icon + 10f, 18f, Color.FromArgb(110, 255, 255, 255));
                 Color tile = it.Enabled ? TileColor(it.Title, accent) : Color.FromArgb(255, 190, 190, 196);
                 Round(cx - icon / 2f, iy, icon, icon, 15f, tile);
                 if (!DrawIcon(it.Title, cx, iy + icon / 2f, icon * 0.58f))
                     Label(cx, iy + icon / 2f - 14f, wide ? 0.5f : 0.45f, Glyph(it.Title), Color.White, Alignment.Center);
-                Label(cx, iy + icon + 4f, wide ? 0.3f : 0.27f, Short(Clean(it.Title), wide ? 18 : 12), Ink, Alignment.Center);
+                Label(cx, iy + icon + 4f, wide ? 0.3f : 0.27f, Short(Clean(it.Title), wide ? 18 : 12), Color.White, Alignment.Center);
                 string right = RightText(it);
-                if (right.Length > 0 && right != ">") Label(cx, iy + icon + 20f, 0.24f, Short(Clean(right), wide ? 20 : 13), Grey, Alignment.Center);
+                if (right.Length > 0 && right != ">") Label(cx, iy + icon + 20f, 0.24f, Short(Clean(right), wide ? 20 : 13), Color.FromArgb(200, 225, 230, 240), Alignment.Center);
             }
 
             DrawDescription(menu, s, wide);
@@ -302,7 +354,7 @@ namespace GTA.GangAndTurfMod
             { "ancien labo", "ancien" }, { "mon gang", "gang" }, { "territoires", "territoires" }, { "rivaux", "rivaux" },
             { "planques", "planques" }, { "labos", "labos" }, { "missions", "missions" }, { "dealers", "dealers" },
             { "renforts", "renforts" }, { "garage", "garage" }, { "sac", "sac" }, { "la rue", "rue" }, { "journal", "journal" },
-            { "réglages", "reglages" },
+            { "réglages", "reglages" }, { "attaquer", "attaquer" },
         };
 
         private static bool DrawIcon(string title, float cx, float cy, float size)
