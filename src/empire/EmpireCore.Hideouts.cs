@@ -125,7 +125,8 @@ namespace GTA.GangAndTurfMod
             if (IsMenuOpen) return;
             phVisit = visit;
             RefreshPlayerHideoutMenu();
-            EmpireScreen.Mode = EmpireScreen.Device.desk; // the place's own tablet, not the phone
+            // the headquarters' office has its computer; the other places their tablet
+            EmpireScreen.Mode = visit.def.isMain && !EmpireLabs.IsLab(visit.def) ? EmpireScreen.Device.computer : EmpireScreen.Device.desk;
             (EmpireLabs.IsLab(visit.def) ? labMenu : phMenu).Visible = true;
         }
 

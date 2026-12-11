@@ -31,6 +31,7 @@ namespace GTA.GangAndTurfMod
 
         private int interiorHandle;
         private Vector3 exitPoint, managementPoint, deskCentre;
+        private bool deskHasChair;
         /// <summary>add-on MLO entered on foot through its real door (no fade, no teleport)</summary>
         private bool walkedIn;
         private int outsideSince;
@@ -671,6 +672,7 @@ namespace GTA.GangAndTurfMod
                 if (desk != null)
                 {
                     deskCentre = desk.Position;
+                    deskHasChair = FindChair(desk, deskArea) != null;
                     managementPoint = DeskStandPoint(desk, deskArea);
                 }
                 else
@@ -1279,6 +1281,12 @@ namespace GTA.GangAndTurfMod
                         // face the desk before working on its machine
                         Vector3 d = deskCentre - pos;
                         p.Heading = (float)(System.Math.Atan2(-d.X, d.Y) * 180.0 / System.Math.PI);
+                        // the chair of the desk: Franklin sits there to use the headquarters' computer, and stands back up behind it
+                        Vector3 fromDesk = managementPoint - deskCentre; fromDesk.Z = 0;
+                        if (fromDesk.Length() < 0.1f) fromDesk = new Vector3(0, -1f, 0);
+                        fromDesk.Normalize();
+                        Vector3 cd = deskCentre - managementPoint;
+                        EmpireScreen.SetSeat(deskHasChair, managementPoint, (float)(System.Math.Atan2(-cd.X, cd.Y) * 180.0 / System.Math.PI), managementPoint + fromDesk * 0.8f);
                         EmpireCore.instance.OpenPlayerHideoutMenu(this);
                     }
                 }
