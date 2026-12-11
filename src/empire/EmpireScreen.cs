@@ -199,7 +199,8 @@ namespace GTA.GangAndTurfMod
             float rowH = lay.icon + (phone ? 24f : 30f);
             float dockH = lay.icon + (phone ? 20f : 24f);
             float dockY = s.Y + s.Height - dockH - (phone ? 14f : 16f);
-            int rowsFit = System.Math.Max(1, (int)((dockY - 18f - y) / rowH));
+            float gridBottom = phone ? dockY - 84f : dockY - 18f;   // the phone keeps room for the notification above the dock
+            int rowsFit = System.Math.Max(1, (int)((gridBottom - y) / rowH));
             int sel = menu.SelectedIndex;
             int firstRow = sel < gridCount ? System.Math.Max(0, sel / cols - rowsFit + 1) : 0;
             for (int i = firstRow * cols; i < gridCount && i < (firstRow + rowsFit) * cols; i++)
@@ -242,8 +243,8 @@ namespace GTA.GangAndTurfMod
             string badge = RightText(it);
             if (badge.Length > 0 && badge.Length <= 3 && badge != "›" && badge != "0" && char.IsDigit(badge[0]))
             {
-                Round(x + size - 10f, iy - 5f, 15f, 15f, 7.5f, Color.FromArgb(255, 255, 59, 48));
-                Label(x + size - 2.5f, iy - 5f, 0.22f, badge, Color.White, Alignment.Center);
+                Round(x + size - 6f, iy - 11f, 15f, 15f, 7.5f, Color.FromArgb(255, 255, 59, 48));
+                Label(x + size + 1.5f, iy - 11f, 0.22f, badge, Color.White, Alignment.Center);
             }
             if (label)
             {
@@ -252,33 +253,36 @@ namespace GTA.GangAndTurfMod
             }
         }
 
-        /// <summary>the icon of an app: the Z-Phone icon when there is one for it, else a coloured squircle with a white symbol</summary>
+        /// <summary>the icon of an app: one ready-made picture (Z-Phone icon, or squircle + symbol) from scripts\FranklinEmpire\ui</summary>
         private static void DrawAppTile(NativeItem it, float x, float y, float size, float text)
         {
-            string z = ZIcon(it.Title);
-            if (z != null && it.Enabled && UiSprite(z, x, y, size, size)) return;
-            string tile = it.Enabled ? TileKey(it.Title) : "grey";
-            if (!UiSprite("tile_" + tile, x, y, size, size)) Round(x, y, size, size, size * 0.23f, TileRgb(tile));
-            if (!DrawIcon(it.Title, x + size / 2f, y + size / 2f, size * 0.56f))
-                Label(x + size / 2f, y + size / 2f - 12f * text, 0.42f * text, Glyph(it.Title), Color.White, Alignment.Center);
+            string key = AppKey(it.Title);
+            if (!it.Enabled) { Round(x, y, size, size, size * 0.23f, Color.FromArgb(255, 150, 150, 156)); key = key ?? "defaut"; }
+            if (key != null && UiSprite("appicon_" + key, x, y, size, size)) return;
+            Round(x, y, size, size, size * 0.23f, TileRgb(TileKey(it.Title)));
+            Label(x + size / 2f, y + size / 2f - 12f * text, 0.42f * text, Glyph(it.Title), Color.White, Alignment.Center);
         }
 
-        /// <summary>apps that have a ready-made icon in Z-Phone</summary>
-        private static string ZIcon(string title)
+        private static readonly Dictionary<string, string> AppByTitle = new Dictionary<string, string>
         {
-            switch (Clean(title).ToLowerInvariant())
-            {
-                case "garage": return "app_garage";
-                case "planques": return "app_houses";
-                case "réglages": return "app_setting";
-                case "blanchir": case "écouler": return "app_wallet";
-                case "la rue": return "app_news";
-                case "journal": return "app_message";
-                case "renforts": return "app_services";
-                case "mon gang": case "équipe": return "app_contact";
-                case "missions": return "app_notif";
-                default: return null;
-            }
+            { "garage", "garage" }, { "planques", "planques" }, { "réglages", "reglages" }, { "blanchir", "blanchir" }, { "écouler", "ecouler" },
+            { "la rue", "rue" }, { "journal", "journal" }, { "renforts", "renforts" }, { "mon gang", "gang" }, { "équipe", "equipe" },
+            { "missions", "missions" }, { "stock", "stock" }, { "stockage", "stock" }, { "déposer le sac", "deposer" }, { "sac", "sac" },
+            { "armurerie", "armurerie" }, { "munitions", "armurerie" }, { "équipement", "equipement" }, { "gilet pare-balles", "equipement" },
+            { "améliorations", "ameliorations" }, { "capacité", "capacite" }, { "ancien labo", "ancien" }, { "vendre", "vendre" },
+            { "vendre depuis mes planques", "vendre" }, { "dealers", "dealers" }, { "envoyer des dealers ici", "dealers" },
+            { "récolter", "recolter" }, { "production", "production" }, { "labos", "labos" }, { "livraisons", "livraisons" },
+            { "territoires", "territoires" }, { "carte des territoires", "territoires" }, { "rivaux", "rivaux" }, { "attaquer", "attaquer" },
+            { "gardes", "gardes" }, { "gardes du labo", "gardes" },
+        };
+
+        private static string AppKey(string title)
+        {
+            string k = Clean(title).ToLowerInvariant();
+            string key;
+            if (AppByTitle.TryGetValue(k, out key)) return key;
+            foreach (var kv in AppByTitle) if (k.StartsWith(kv.Key)) return kv.Value;
+            return null;
         }
 
         #endregion
@@ -408,10 +412,31 @@ namespace GTA.GangAndTurfMod
 
         #region device parts
 
+        /// <summary>
+        /// the wallpaper: a soft vertical gradient with two glows, drawn with the game's rectangles
+        /// (pictures loaded from files are always drawn above the game's text and boxes, so they can't sit behind them)
+        /// </summary>
         private static void Wallpaper(RectangleF s, Theme t, Device d)
         {
-            string wall = d == Device.phone ? "wall_phone" : t == Theme.lab ? "wall_lab" : "wall_hideout";
-            if (!UiSprite(wall, s.X, s.Y, s.Width, s.Height)) Box(s.X, s.Y, s.Width, s.Height, Color.FromArgb(255, 16, 22, 40));
+            Color a, b, c, glow;
+            if (d == Device.phone || t == Theme.phone) { a = Color.FromArgb(255, 22, 14, 58); b = Color.FromArgb(255, 74, 26, 120); c = Color.FromArgb(255, 18, 64, 140); glow = Color.FromArgb(60, 255, 90, 160); }
+            else if (t == Theme.lab) { a = Color.FromArgb(255, 40, 14, 6); b = Color.FromArgb(255, 112, 40, 12); c = Color.FromArgb(255, 54, 18, 40); glow = Color.FromArgb(60, 255, 170, 40); }
+            else { a = Color.FromArgb(255, 6, 28, 22); b = Color.FromArgb(255, 14, 74, 48); c = Color.FromArgb(255, 10, 38, 62); glow = Color.FromArgb(55, 80, 230, 150); }
+            const int strips = 40;
+            float h = s.Height / strips;
+            for (int i = 0; i < strips; i++)
+            {
+                float f = i / (float)(strips - 1);
+                Color x = f < 0.5f ? Mix(a, b, f * 2f) : Mix(b, c, (f - 0.5f) * 2f);
+                Box(s.X, s.Y + i * h, s.Width, h + 0.6f, x);
+            }
+            Round(s.X + s.Width * 0.45f, s.Y + s.Height * 0.18f, s.Width * 0.7f, s.Height * 0.3f, s.Width * 0.3f, glow);
+            Round(s.X - s.Width * 0.2f, s.Y + s.Height * 0.62f, s.Width * 0.7f, s.Height * 0.25f, s.Width * 0.3f, Color.FromArgb(glow.A, glow.B, glow.G, glow.R));
+        }
+
+        private static Color Mix(Color a, Color b, float f)
+        {
+            return Color.FromArgb(255, (int)(a.R + (b.R - a.R) * f), (int)(a.G + (b.G - a.G) * f), (int)(a.B + (b.B - a.B) * f));
         }
 
         private static void DrawFrame(Layout lay)

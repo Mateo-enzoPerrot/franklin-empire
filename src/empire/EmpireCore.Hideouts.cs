@@ -120,13 +120,16 @@ namespace GTA.GangAndTurfMod
 
         private static int MaxLevel(HideoutDef h) { return h.size == HideoutSize.small ? 2 : 3; }
 
-        public void OpenPlayerHideoutMenu(HideoutVisit visit)
+        public void OpenPlayerHideoutMenu(HideoutVisit visit) { OpenPlayerHideoutMenu(visit, false); }
+
+        /// <summary>the place's management app: on the headquarters' computer when Franklin sits at its desk, otherwise on the place's tablet</summary>
+        public void OpenPlayerHideoutMenu(HideoutVisit visit, bool computer)
         {
             if (IsMenuOpen) return;
             phVisit = visit;
             RefreshPlayerHideoutMenu();
             // the headquarters' office has its computer; the other places their tablet
-            EmpireScreen.Mode = visit.def.isMain && !EmpireLabs.IsLab(visit.def) ? EmpireScreen.Device.computer : EmpireScreen.Device.desk;
+            EmpireScreen.Mode = computer ? EmpireScreen.Device.computer : EmpireScreen.Device.desk;
             (EmpireLabs.IsLab(visit.def) ? labMenu : phMenu).Visible = true;
         }
 

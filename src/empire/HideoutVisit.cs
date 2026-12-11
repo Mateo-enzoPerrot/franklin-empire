@@ -1282,24 +1282,28 @@ namespace GTA.GangAndTurfMod
 
             if (ours)
             {
+                // the desk (when the mapping has a real one) is marked; but the place's tablet can be taken out anywhere inside
+                bool atDesk = pos.DistanceTo(managementPoint) < 1.8f;
                 World.DrawMarker(MarkerType.ChevronUpx1, managementPoint + new Vector3(0, 0, 1.3f), Vector3.Zero, new Vector3(180f, 0, 0),
                     new Vector3(0.35f, 0.35f, 0.35f), Color.FromArgb(160, 80, 200, 90), true, true, false, null, null, false);
-                if (pos.DistanceTo(managementPoint) < 1.8f)
+                bool computer = atDesk && deskHasChair && def.isMain && !EmpireLabs.IsLab(def);
+                if (atDesk) GTA.UI.Screen.ShowHelpTextThisFrame("~INPUT_CONTEXT~ " + (computer ? "Ordinateur du bureau" : "Gérer la planque"));
+                else if (p.Speed < 0.3f) GTA.UI.Screen.ShowHelpTextThisFrame("~INPUT_CONTEXT~ Sortir la tablette de la planque");
+                if (Game.IsControlJustPressed(Control.Context))
                 {
-                    GTA.UI.Screen.ShowHelpTextThisFrame("~INPUT_CONTEXT~ Gérer la planque");
-                    if (Game.IsControlJustPressed(Control.Context))
+                    if (atDesk)
                     {
-                        // face the desk before working on its machine
+                        // face the desk before working on it
                         Vector3 d = deskCentre - pos;
                         p.Heading = (float)(System.Math.Atan2(-d.X, d.Y) * 180.0 / System.Math.PI);
-                        // the chair of the desk: Franklin sits there to use the headquarters' computer, and stands back up behind it
-                        Vector3 fromDesk = managementPoint - deskCentre; fromDesk.Z = 0;
-                        if (fromDesk.Length() < 0.1f) fromDesk = new Vector3(0, -1f, 0);
-                        fromDesk.Normalize();
-                        Vector3 cd = deskCentre - managementPoint;
-                        EmpireScreen.SetSeat(deskHasChair, managementPoint, (float)(System.Math.Atan2(-cd.X, cd.Y) * 180.0 / System.Math.PI), managementPoint + fromDesk * 0.8f);
-                        EmpireCore.instance.OpenPlayerHideoutMenu(this);
                     }
+                    // the chair of the desk: Franklin sits there to use the headquarters' computer, and stands back up behind it
+                    Vector3 fromDesk = managementPoint - deskCentre; fromDesk.Z = 0;
+                    if (fromDesk.Length() < 0.1f) fromDesk = new Vector3(0, -1f, 0);
+                    fromDesk.Normalize();
+                    Vector3 cd = deskCentre - managementPoint;
+                    EmpireScreen.SetSeat(computer, managementPoint, (float)(System.Math.Atan2(-cd.X, cd.Y) * 180.0 / System.Math.PI), managementPoint + fromDesk * 0.8f);
+                    EmpireCore.instance.OpenPlayerHideoutMenu(this, computer);
                 }
                 return;
             }
