@@ -228,5 +228,7 @@ namespace GTA.GangAndTurfMod
         public int labStock = 0;
         public double labProgress = 0;
         public long labLastTicks = 0;
+        /// <summary>UTC ticks of the lab's last delivery to a hideout</summary>
+        public long labDeliveryTicks = 0;
     }
 }

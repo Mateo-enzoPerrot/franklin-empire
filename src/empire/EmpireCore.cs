@@ -150,6 +150,7 @@ namespace GTA.GangAndTurfMod
             EmpireWorld.Tick(now);
             EmpireDrugs.Tick(now);
             EmpireLabs.Tick(now);
+            EmpireLogistics.Tick(now);
             EmpireMissions.Tick(now);
             EmpireMoney.Tick(now);
             EmpireCalm.Tick(now);

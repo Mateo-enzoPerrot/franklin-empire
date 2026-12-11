@@ -217,6 +217,10 @@ namespace GTA.GangAndTurfMod
             var deal = new NativeItem("Envoyer des dealers ici", "Tes dealers vendent dans le carré où tu te trouves : argent + influence. À 100 %, le carré est à toi. Il faut 5 doses dans ton sac et 2 hommes.");
             deal.Activated += (s, e) => { string msg; EmpireDrugs.StartPlayerOp(out msg); GTA.UI.Screen.ShowSubtitle(msg, 5000); RefreshAppMenu(); };
             dealersMenu.Add(deal);
+            FillSellDrugMenu(null, Game.Player.Character.Position);
+            var sendFromStock = dealersMenu.AddSubMenu(sellDrugMenu);
+            sendFromStock.Title = "Vendre depuis mes planques";
+            sendFromStock.Description = "Choisis une drogue du stock de tes planques, puis le territoire où tes hommes vont la vendre.";
             foreach (DealerOp op in Data.dealerOps)
             {
                 bool ours = op.gang == pg.name;

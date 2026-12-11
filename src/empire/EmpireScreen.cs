@@ -204,7 +204,8 @@ namespace GTA.GangAndTurfMod
                 if (selected) Round(cx - icon / 2f - 5f, iy - 5f, icon + 10f, icon + 10f, 18f, Color.FromArgb(90, accent.R, accent.G, accent.B));
                 Color tile = it.Enabled ? TileColor(it.Title, accent) : Color.FromArgb(255, 190, 190, 196);
                 Round(cx - icon / 2f, iy, icon, icon, 15f, tile);
-                Label(cx, iy + icon / 2f - 14f, wide ? 0.5f : 0.45f, Glyph(it.Title), Color.White, Alignment.Center);
+                if (!DrawIcon(it.Title, cx, iy + icon / 2f, icon * 0.58f))
+                    Label(cx, iy + icon / 2f - 14f, wide ? 0.5f : 0.45f, Glyph(it.Title), Color.White, Alignment.Center);
                 Label(cx, iy + icon + 4f, wide ? 0.3f : 0.27f, Short(Clean(it.Title), wide ? 18 : 12), Ink, Alignment.Center);
                 string right = RightText(it);
                 if (right.Length > 0 && right != ">") Label(cx, iy + icon + 20f, 0.24f, Short(Clean(right), wide ? 20 : 13), Grey, Alignment.Center);
@@ -287,7 +288,42 @@ namespace GTA.GangAndTurfMod
             return fallback;
         }
 
-        /// <summary>the letters drawn on a tile (no image files: two letters of the app's name)</summary>
+        /// <summary>
+        /// white icons drawn on the tiles: Google Material Icons (Apache 2.0, the set used by open-source FiveM phones),
+        /// shipped as PNG files in scripts\FranklinEmpire\icons
+        /// </summary>
+        private static readonly string IconDir = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "scripts", "FranklinEmpire", "icons");
+        private static readonly Dictionary<string, CustomSprite> sprites = new Dictionary<string, CustomSprite>();
+        private static readonly Dictionary<string, string> IconByTitle = new Dictionary<string, string>
+        {
+            { "stock", "stock" }, { "déposer le sac", "deposer" }, { "armurerie", "armurerie" }, { "équipement", "equipement" },
+            { "améliorations", "ameliorations" }, { "vendre", "vendre" }, { "blanchir", "blanchir" }, { "écouler", "ecouler" },
+            { "équipe", "equipe" }, { "récolter", "recolter" }, { "production", "production" }, { "livraisons", "livraisons" },
+            { "ancien labo", "ancien" }, { "mon gang", "gang" }, { "territoires", "territoires" }, { "rivaux", "rivaux" },
+            { "planques", "planques" }, { "labos", "labos" }, { "missions", "missions" }, { "dealers", "dealers" },
+            { "renforts", "renforts" }, { "garage", "garage" }, { "sac", "sac" }, { "la rue", "rue" }, { "journal", "journal" },
+            { "réglages", "reglages" },
+        };
+
+        private static bool DrawIcon(string title, float cx, float cy, float size)
+        {
+            string key;
+            if (!IconByTitle.TryGetValue(Clean(title).Trim().ToLowerInvariant(), out key)) return false;
+            CustomSprite sp;
+            if (!sprites.TryGetValue(key, out sp))
+            {
+                string file = System.IO.Path.Combine(IconDir, key + ".png");
+                sp = System.IO.File.Exists(file) ? new CustomSprite(file, new SizeF(size, size), PointF.Empty) : null;
+                sprites[key] = sp;
+            }
+            if (sp == null) return false;
+            sp.Size = new SizeF(size, size);
+            sp.Position = new PointF(cx - size / 2f, cy - size / 2f);
+            sp.Draw();
+            return true;
+        }
+
+        /// <summary>the letters drawn on a tile when it has no icon file: two letters of the app's name</summary>
         private static string Glyph(string title)
         {
             string t = Clean(title).Trim();

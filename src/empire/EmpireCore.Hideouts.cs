@@ -11,12 +11,17 @@ namespace GTA.GangAndTurfMod
     /// </summary>
     public partial class EmpireCore
     {
-        private NativeMenu bagMenu, phMenu, phStockMenu, phArmoryMenu, phEquipMenu, phUpgradesMenu, labMenu, labUpgradesMenu;
+        private NativeMenu bagMenu, phMenu, phStockMenu, phArmoryMenu, phEquipMenu, phUpgradesMenu, labMenu, labUpgradesMenu, sellDrugMenu, sellTargetMenu;
+        private PlayerHideoutState sellFrom; // null: any of Franklin's hideouts (phone)
+        private GTA.Math.Vector3 sellOrigin;
+        private string sellDrug;
         private HideoutVisit phVisit;
 
         private static readonly int[] StorageCost = { 0, 0, 15000, 40000 };
         private static readonly int[] SecurityCost = { 0, 0, 20000, 50000 };
         private static readonly int[] EquipmentCost = { 0, 0, 25000, 60000 };
+        private static readonly int[] LabCapacityCost = { 0, 0, 20000, 45000 };
+        private static readonly int[] LabDeliveryCost = { 0, 0, 15000, 35000 };
 
         private void BuildHideoutMenus()
         {
@@ -28,6 +33,8 @@ namespace GTA.GangAndTurfMod
             phUpgradesMenu = NewMenu("Améliorations");
             labMenu = NewMenu("Mon labo");
             labUpgradesMenu = NewMenu("Améliorations du labo");
+            sellDrugMenu = NewMenu("Vendre");
+            sellTargetMenu = NewMenu("Où vendre ?");
         }
 
         #region bag
@@ -98,13 +105,13 @@ namespace GTA.GangAndTurfMod
 
         #region own hideout
 
-        private int Capacity(HideoutDef h, PlayerHideoutState s)
+        internal static int Capacity(HideoutDef h, PlayerHideoutState s)
         {
             int baseCap = h.size == HideoutSize.large ? 60 : h.size == HideoutSize.medium ? 30 : 15;
             return baseCap * s.storageLevel;
         }
 
-        private static int Used(PlayerHideoutState s)
+        internal static int Used(PlayerHideoutState s)
         {
             int used = s.weapons.Count * 2;
             foreach (ItemStack i in s.items) used += i.qty;
@@ -214,9 +221,15 @@ namespace GTA.GangAndTurfMod
             // upgrades
             phUpgradesMenu.Clear();
             AddUpgrade(phUpgradesMenu, h, s, "Stockage", s.storageLevel, StorageCost, () => s.storageLevel++);
-            AddUpgrade(phUpgradesMenu, h, s, "Sécurité", s.securityLevel, SecurityCost, () => s.securityLevel++);
+            AddUpgrade(phUpgradesMenu, h, s, "Gardes", s.securityLevel, SecurityCost, () => s.securityLevel++);
             AddUpgrade(phUpgradesMenu, h, s, "Équipement", s.equipmentLevel, EquipmentCost, () => s.equipmentLevel++);
             phMenu.AddSubMenu(phUpgradesMenu).Title = "Améliorations";
+
+            // send men to sell what this hideout has in stock
+            FillSellDrugMenu(s, h.position);
+            var sellTile = phMenu.AddSubMenu(sellDrugMenu);
+            sellTile.Title = "Vendre";
+            sellTile.Description = "Des hommes partent vendre la drogue de ce stock sur le territoire que tu choisis.";
 
             if (h.isMain)
             {
@@ -290,6 +303,7 @@ namespace GTA.GangAndTurfMod
             labMenu.Add(harvest);
 
             labMenu.Add(new NativeItem("Production", "Doses fabriquées par heure (temps réel). Améliore le labo pour produire plus.") { AltTitle = EmpireDrugs.LabRatePerHour(h, s) + " / h" });
+            labMenu.Add(new NativeItem("Livraisons", "Tes hommes livrent la production à ta planque la plus proche (dans son stock), toutes les " + EmpireLogistics.DeliveryMinutes(s) + " min (temps réel). Plus rapide avec l'amélioration Livraisons.") { AltTitle = EmpireLogistics.DeliveryMinutes(s) + " min" });
 
             labUpgradesMenu.Clear();
             if (s.labLevel < 3)
@@ -310,7 +324,9 @@ namespace GTA.GangAndTurfMod
                 labUpgradesMenu.Add(up);
             }
             else labUpgradesMenu.Add(new NativeItem("Production", "Niveau maximum.") { AltTitle = "max" });
-            AddUpgrade(labUpgradesMenu, h, s, "Sécurité", s.securityLevel, SecurityCost, () => s.securityLevel++);
+            AddUpgrade(labUpgradesMenu, h, s, "Capacité", s.storageLevel, LabCapacityCost, () => s.storageLevel++);
+            AddUpgrade(labUpgradesMenu, h, s, "Livraisons", s.equipmentLevel, LabDeliveryCost, () => s.equipmentLevel++);
+            AddUpgrade(labUpgradesMenu, h, s, "Gardes du labo", s.securityLevel, SecurityCost, () => s.securityLevel++);
             labMenu.AddSubMenu(labUpgradesMenu).Title = "Améliorations";
 
             AddCrewItem(labMenu);
@@ -354,10 +370,99 @@ namespace GTA.GangAndTurfMod
             switch (name)
             {
                 case "Stockage": return "Plus de place pour tes marchandises et tes armes.";
-                case "Sécurité": return "Plus de tes hommes en permanence dans la planque.";
+                case "Gardes": return "Plus de tes hommes en permanence dans la planque.";
+                case "Gardes du labo": return "Plus d'hommes pour protéger le labo.";
+                case "Capacité": return "Le labo garde plus de production en attendant la livraison.";
+                case "Livraisons": return next == 2 ? "Livraison à la planque toutes les 15 min au lieu de 30." : "Livraison toutes les 5 min.";
                 default: return next == 2 ? "Débloque des munitions gratuites." : "Débloque un gilet pare-balles gratuit.";
             }
         }
+
+        #region selling from the stock
+
+        /// <summary>drugs available to sell: this hideout's stock, or every hideout of Franklin's (phone)</summary>
+        private Dictionary<string, int> SellableDrugs(PlayerHideoutState from)
+        {
+            var totals = new Dictionary<string, int>();
+            var sources = new List<PlayerHideoutState>();
+            if (from != null) sources.Add(from);
+            else
+            {
+                Gang pg = GangManager.instance.PlayerGang;
+                foreach (HideoutDef h in HideoutManager.instance.Map.hideouts)
+                    if (!EmpireLabs.IsLab(h) && HideoutManager.instance.GetOwner(h) == pg) sources.Add(Data.GetPlayerHideout(h.id));
+            }
+            foreach (PlayerHideoutState s in sources)
+                foreach (ItemStack st in s.items)
+                {
+                    ItemDef d = Items.Get(st.itemId);
+                    if (d == null || d.category != ItemCategory.drogue) continue;
+                    int q; totals.TryGetValue(st.itemId, out q); totals[st.itemId] = q + st.qty;
+                }
+            return totals;
+        }
+
+        private void FillSellDrugMenu(PlayerHideoutState from, GTA.Math.Vector3 origin)
+        {
+            sellFrom = from;
+            sellOrigin = origin;
+            sellDrugMenu.Name = from != null ? "Vendre depuis ce stock" : "Vendre depuis mes planques";
+            sellDrugMenu.Clear();
+            var drugs = SellableDrugs(from);
+            foreach (var kv in drugs)
+            {
+                string id = kv.Key;
+                var item = sellDrugMenu.AddSubMenu(sellTargetMenu);
+                item.Title = Items.Get(id).label;
+                item.AltTitle = "x" + kv.Value;
+                item.Description = "Choisis ensuite le territoire. Une équipe part avec jusqu'à 25 doses.";
+                item.Activated += (o, e) => FillSellTargetMenu(id);
+            }
+            if (drugs.Count == 0) sellDrugMenu.Add(new NativeItem("Pas de drogue en stock", "Tes labos livrent leur production dans le stock de ta planque la plus proche."));
+        }
+
+        private void FillSellTargetMenu(string drug)
+        {
+            sellDrug = drug;
+            Gang pg = GangManager.instance.PlayerGang;
+            sellTargetMenu.Name = "Vendre : " + Items.Get(drug).label;
+            sellTargetMenu.Clear();
+            foreach (GridTurfZone c in EmpireLogistics.SaleTargets(sellOrigin, 14))
+            {
+                GridTurfZone cell = c;
+                bool mine = c.ownerGangName == pg.name;
+                var it = new NativeItem(c.zoneName, mine
+                    ? "Chez toi : tes hommes vendent tranquillement. Argent sale seulement."
+                    : "Chez les " + c.ownerGangName + " : argent sale + influence. À 100 %, le carré est à toi. Ils peuvent repérer tes dealers.")
+                { AltTitle = mine ? "chez toi" : c.ownerGangName };
+                it.Activated += (o, e) =>
+                {
+                    PlayerHideoutState src = sellFrom ?? RichestStock(drug);
+                    if (src == null) { GTA.UI.Screen.ShowSubtitle("Plus de stock."); return; }
+                    string msg;
+                    bool ok = EmpireLogistics.SendDealers(cell, sellDrug, src, out msg);
+                    GTA.UI.Screen.ShowSubtitle(msg, 6000);
+                    if (ok) sellTargetMenu.Visible = false;
+                };
+                sellTargetMenu.Add(it);
+            }
+        }
+
+        private PlayerHideoutState RichestStock(string drug)
+        {
+            Gang pg = GangManager.instance.PlayerGang;
+            PlayerHideoutState best = null; int bestQty = 0;
+            foreach (HideoutDef h in HideoutManager.instance.Map.hideouts)
+            {
+                if (EmpireLabs.IsLab(h) || HideoutManager.instance.GetOwner(h) != pg) continue;
+                PlayerHideoutState s = Data.GetPlayerHideout(h.id);
+                ItemStack st = s.items.Find(i => i.itemId == drug);
+                if (st != null && st.qty > bestQty) { bestQty = st.qty; best = s; }
+            }
+            return best;
+        }
+
+        #endregion
 
         private static bool Storable(ItemStack s)
         {

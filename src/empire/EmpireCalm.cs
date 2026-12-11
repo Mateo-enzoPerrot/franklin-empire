@@ -1,4 +1,4 @@
-using GTA.Native;
+﻿using GTA.Native;
 using System.Collections.Generic;
 
 namespace GTA.GangAndTurfMod
@@ -37,6 +37,15 @@ namespace GTA.GangAndTurfMod
                 g.relGroup.SetRelationshipBetweenGroups(playerGroup, Relationship.Hate, true);
                 if (mine != null) g.relGroup.SetRelationshipBetweenGroups(mine.relGroup, Relationship.Hate, true);
             }
+        }
+
+        /// <summary>a gang becomes hostile now (its dealers were attacked on Franklin's turf)</summary>
+        public static void Provoke(Gang g)
+        {
+            if (g == null) return;
+            bool was = IsAngry(g);
+            angryUntil[g.name] = Game.GameTime + ANGRY_MS;
+            if (!was) { GangManager.instance.SetGangRelationsAccordingToAggrLevel(); EmpireNatives.Apply(); }
         }
 
         public static void Tick(int now)

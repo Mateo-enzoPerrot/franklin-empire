@@ -17,6 +17,8 @@ namespace GTA.GangAndTurfMod
         public int stock;
         public int influence;
         public bool warned;
+        /// <summary>Franklin's dealers selling on one of his own squares: cash only, no influence, no takeover</summary>
+        public bool home;
     }
 
     /// <summary>
@@ -67,7 +69,7 @@ namespace GTA.GangAndTurfMod
             return baseRate * System.Math.Max(1, s.labLevel);
         }
 
-        public static int LabCapacity(PlayerHideoutState s) { return 40 * System.Math.Max(1, s.labLevel); }
+        public static int LabCapacity(PlayerHideoutState s) { return 40 * System.Math.Max(1, s.storageLevel); } // the lab's "Capacité" upgrade
 
         /// <summary>adds what the lab produced since the last look (real time, so it keeps working while the game is closed)</summary>
         public static void UpdateLab(HideoutDef h, PlayerHideoutState s)
@@ -170,7 +172,7 @@ namespace GTA.GangAndTurfMod
             {
                 GridTurfZone cell = Cell(op.cell);
                 Gang gang = GangManager.instance.GetGangByName(op.gang);
-                if (cell == null || gang == null || cell.ownerGangName == op.gang) { EndOp(op, returnMen: true); continue; }
+                if (cell == null || gang == null || (cell.ownerGangName == op.gang) != op.home) { EndOp(op, returnMen: true); continue; }
                 Gang owner = GangManager.instance.GetGangByName(cell.ownerGangName);
 
                 if (gang.isPlayerOwned)
@@ -185,6 +187,7 @@ namespace GTA.GangAndTurfMod
                     op.stock -= sold;
                     int cash = (int)(sold * Items.Get(op.drug).value * 0.8f);
                     EmpireMoney.AddDirty(cash, show: false); // street sales are dirty money
+                    if (op.home) continue; // on his own square: just business
                     op.influence = System.Math.Min(100, op.influence + 5 + sold * 2);
 
                     // the owner may spot them
@@ -239,6 +242,9 @@ namespace GTA.GangAndTurfMod
             }
             EndOp(op, returnMen: true);
         }
+
+        /// <summary>rival dealers beaten by Franklin's men: their men are lost</summary>
+        public static void EndRivalOp(DealerOp op) { EndOp(op, returnMen: false); }
 
         private static void EndOp(DealerOp op, bool returnMen)
         {
@@ -301,16 +307,37 @@ namespace GTA.GangAndTurfMod
                 }
                 if (peds == null || g.isPlayerOwned || peds.Count == 0) continue;
 
+                // Franklin's men on the spot go after them
+                SendCrewAgainst(peds, g);
+
                 if (peds.TrueForAll(p => p == null || !p.Exists() || p.IsDead))
                 {
-                    EmpireArmy.RegisterCasualties(g, op.men);
-                    EmpireWorld.Rumour("Tu as chassé les dealers des ~r~" + g.name + "~s~ de " + op.cell + ".", notify: false);
                     GTA.UI.Screen.ShowSubtitle("Dealers des ~r~" + g.name + "~s~ éliminés. " + op.cell + " est tranquille.", 4000);
-                    EmpireCore.Data.AddJournal("Dealers des " + g.name + " chassés de " + op.cell + ".");
-                    op.men = 0;
-                    EndOp(op, returnMen: false);
+                    EmpireLogistics.ChasedOff(op, GangManager.instance.PlayerGang, "Les dealers des ~r~" + g.name + "~s~ à " + op.cell + " sont tombés");
                 }
             }
+        }
+
+        private static readonly HashSet<int> crewSent = new HashSet<int>();
+
+        /// <summary>Franklin's members close to rival dealers selling on his turf attack them (and the rival gang becomes hostile)</summary>
+        private static void SendCrewAgainst(List<Ped> dealers, Gang rival)
+        {
+            Gang pg = GangManager.instance.PlayerGang;
+            Ped target = dealers.Find(d => d != null && d.Exists() && !d.IsDead);
+            if (target == null) return;
+            bool any = false;
+            foreach (SpawnedGangMember m in SpawnManager.instance.memberAIs)
+            {
+                Ped p = m.watchedPed;
+                if (p == null || m.myGang != pg || !p.IsAlive || p == Game.Player.Character) continue;
+                if (p.Position.DistanceTo(target.Position) > 140f) continue;
+                if (crewSent.Contains(p.Handle) && p.IsInCombat) continue;
+                crewSent.Add(p.Handle);
+                p.Task.FightAgainst(target);
+                any = true;
+            }
+            if (any) EmpireCalm.Provoke(rival);
         }
 
         private static List<Ped> SpawnDealers(Gang g, GridTurfZone cell, int count)

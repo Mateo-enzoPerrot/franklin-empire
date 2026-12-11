@@ -1,0 +1,1 @@
+﻿Icônes : Google Material Icons (https://github.com/google/material-design-icons), licence Apache 2.0, recolorées en blanc. A copier dans GTAV\scripts\FranklinEmpire\icons.
