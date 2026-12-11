@@ -1,3 +1,5 @@
 ﻿Icônes : Google Material Icons (https://github.com/google/material-design-icons), licence Apache 2.0, recolorées en blanc. A copier dans GTAV\scripts\FranklinEmpire\icons.
 
 Dossier ui : cadre d'iPhone (frame_iphone.png) et icônes app_*.png repris de Z-Phone (github.com/alfaben12/z-phone, licence libre, voir LICENSE_z-phone.txt) ; autres cadres, fonds et tuiles dessinés pour le mod.
+
+Icônes d'applis (ui\appicon_*.png) : Microsoft Fluent Emoji 3D (github.com/microsoft/fluentui-emoji, licence MIT, voir LICENSE_fluentui-emoji.txt) posés sur des fonds arrondis dessinés pour le mod.
