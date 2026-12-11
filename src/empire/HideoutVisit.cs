@@ -677,8 +677,18 @@ namespace GTA.GangAndTurfMod
                 }
                 else
                 {
-                    managementPoint = TrySlot(0, out spot) ? spot : exitPoint + new Vector3(2.5f, 0, 0);
+                    // no real desk in this mapping: the office is the free floor spot closest to the middle of the room
+                    Vector3 middle = indoor && interior != null ? interior.position : def.position;
+                    managementPoint = exitPoint + new Vector3(2.5f, 0, 0);
+                    float best = float.MaxValue;
+                    foreach (Vector3 sl in slots)
+                    {
+                        float dm = sl.DistanceTo2D(middle);
+                        if (sl.DistanceTo2D(exitPoint) < MIN_DIST_FROM_ENTRANCE || System.Math.Abs(sl.Z - middle.Z) > 2.5f) continue;
+                        if (dm < best) { best = dm; managementPoint = sl; }
+                    }
                     deskCentre = managementPoint + new Vector3(0, 1f, 0);
+                    deskHasChair = false;
                 }
                 SpawnProp(new[] { "prop_office_desk_01", "prop_table_03", "prop_box_wood05a" }, managementPoint, true);
                 int members = playerState.securityLevel + (def.isMain ? 1 : 0);
@@ -893,7 +903,8 @@ namespace GTA.GangAndTurfMod
                 float score = 1f;
                 if (s.Z >= 0.7f && s.Z <= 0.85f) score += 2f;              // desk height
                 if (foot >= 1.2f && foot <= 2.4f) score += 1.5f;           // desk width
-                if (FindChair(pr, furniture) != null) score += 4f;          // someone works here
+                if (FindChair(pr, furniture) == null) continue;            // a real desk has its chair (no stairs, counters or crates)
+                score += 4f;
                 if (score > bestScore) { bestScore = score; best = pr; }
             }
             return best;

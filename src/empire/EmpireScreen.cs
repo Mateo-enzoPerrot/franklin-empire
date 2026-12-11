@@ -34,8 +34,9 @@ namespace GTA.GangAndTurfMod
 
         private static readonly Layout PhoneL = new Layout
         {
-            image = new RectangleF(1035f, 255f, 215f, 450f), screen = new RectangleF(1045.4f, 262.1f, 194.2f, 435.4f),
-            frame = "phone_frame", cols = 4, icon = 36f, text = 0.85f,
+            // iPhone 15 frame from Z-Phone (FiveM, free licence): 647x1328 px, screen inset 29 px
+            image = new RectangleF(1036f, 258f, 219.3f, 450f), screen = new RectangleF(1045.8f, 267.8f, 199.6f, 430.4f),
+            frame = "frame_iphone", cols = 4, icon = 36f, text = 0.85f,
         };
         private static readonly Layout TabletL = new Layout
         {
@@ -229,20 +230,55 @@ namespace GTA.GangAndTurfMod
         /// <summary>one app: rounded gradient icon with its white glyph, label under it (not in the dock)</summary>
         private static void AppIcon(NativeItem it, float cx, float y, Layout lay, bool selected, bool label)
         {
-            float size = lay.icon;
-            if (selected) Round(cx - size / 2f - 4f, y - 4f, size + 8f, size + 8f, size * 0.3f, Color.FromArgb(120, 255, 255, 255));
-            string tile = it.Enabled ? TileKey(it.Title) : "grey";
-            if (!UiSprite("tile_" + tile, cx - size / 2f, y, size, size)) Round(cx - size / 2f, y, size, size, size * 0.23f, TileRgb(tile));
-            if (!DrawIcon(it.Title, cx, y + size / 2f, size * 0.56f))
-                Label(cx, y + size / 2f - 12f * lay.text, 0.42f * lay.text, Glyph(it.Title), Color.White, Alignment.Center);
+            float size = selected ? lay.icon * 1.16f : lay.icon;   // the selected app pops out
+            float x = cx - size / 2f;
+            float iy = y - (size - lay.icon) / 2f;
+            if (selected)
+            {
+                Round(x - 4f, iy - 4f, size + 8f, size + 8f, size * 0.32f, Color.White);                       // white ring
+                Round(x - 2f, iy - 2f, size + 4f, size + 4f, size * 0.3f, Color.FromArgb(255, 30, 30, 34));
+            }
+            DrawAppTile(it, x, iy, size, lay.text);
             string badge = RightText(it);
             if (badge.Length > 0 && badge.Length <= 3 && badge != "›" && badge != "0" && char.IsDigit(badge[0]))
             {
-                // iOS red badge with a small count
-                Round(cx + size / 2f - 10f, y - 5f, 15f, 15f, 7.5f, Color.FromArgb(255, 255, 59, 48));
-                Label(cx + size / 2f - 2.5f, y - 5f, 0.22f, badge, Color.White, Alignment.Center);
+                Round(x + size - 10f, iy - 5f, 15f, 15f, 7.5f, Color.FromArgb(255, 255, 59, 48));
+                Label(x + size - 2.5f, iy - 5f, 0.22f, badge, Color.White, Alignment.Center);
             }
-            if (label) Label(cx, y + size + 3f, 0.22f * lay.text, Short(Clean(it.Title), openedOn == Device.phone ? 11 : 16), Color.White, Alignment.Center);
+            if (label)
+            {
+                Color lc = selected ? Color.FromArgb(255, 255, 214, 10) : Color.White;
+                Label(cx, y + lay.icon + 3f, (selected ? 0.25f : 0.22f) * lay.text, Short(Clean(it.Title), openedOn == Device.phone ? 11 : 16), lc, Alignment.Center);
+            }
+        }
+
+        /// <summary>the icon of an app: the Z-Phone icon when there is one for it, else a coloured squircle with a white symbol</summary>
+        private static void DrawAppTile(NativeItem it, float x, float y, float size, float text)
+        {
+            string z = ZIcon(it.Title);
+            if (z != null && it.Enabled && UiSprite(z, x, y, size, size)) return;
+            string tile = it.Enabled ? TileKey(it.Title) : "grey";
+            if (!UiSprite("tile_" + tile, x, y, size, size)) Round(x, y, size, size, size * 0.23f, TileRgb(tile));
+            if (!DrawIcon(it.Title, x + size / 2f, y + size / 2f, size * 0.56f))
+                Label(x + size / 2f, y + size / 2f - 12f * text, 0.42f * text, Glyph(it.Title), Color.White, Alignment.Center);
+        }
+
+        /// <summary>apps that have a ready-made icon in Z-Phone</summary>
+        private static string ZIcon(string title)
+        {
+            switch (Clean(title).ToLowerInvariant())
+            {
+                case "garage": return "app_garage";
+                case "planques": return "app_houses";
+                case "réglages": return "app_setting";
+                case "blanchir": case "écouler": return "app_wallet";
+                case "la rue": return "app_news";
+                case "journal": return "app_message";
+                case "renforts": return "app_services";
+                case "mon gang": case "équipe": return "app_contact";
+                case "missions": return "app_notif";
+                default: return null;
+            }
         }
 
         #endregion
@@ -279,11 +315,13 @@ namespace GTA.GangAndTurfMod
                 int i = first + k;
                 NativeItem it = items[i];
                 float ry = y + k * rowH;
-                if (i == sel) Round(s.X + pad, ry, s.Width - pad * 2, rowH, k == 0 || k == shown - 1 ? 10f : 0f, RowPressed);
+                if (i == sel)
+                {
+                    Round(s.X + pad, ry, s.Width - pad * 2, rowH, k == 0 || k == shown - 1 ? 10f : 0f, Color.FromArgb(255, 214, 230, 255));
+                    Box(s.X + pad, ry + 4f, 3f, rowH - 8f, Blue);
+                }
                 float ix = s.X + pad + 8f;
-                string tile = it.Enabled ? TileKey(it.Title) : "grey";
-                if (!UiSprite("tile_" + tile, ix, ry + 5f, iconS, iconS)) Round(ix, ry + 5f, iconS, iconS, 5f, TileRgb(tile));
-                DrawIcon(it.Title, ix + iconS / 2f, ry + 5f + iconS / 2f, iconS * 0.62f);
+                DrawAppTile(it, ix, ry + 5f, iconS, lay.text);
                 float tx = ix + iconS + 9f;
                 if (k > 0) Box(tx, ry, s.X + s.Width - pad - tx, 1f, Sep);
                 float ty = ry + rowH / 2f - 10f * lay.text;
